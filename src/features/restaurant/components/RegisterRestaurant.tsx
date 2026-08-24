@@ -1,0 +1,127 @@
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { useForm } from "react-hook-form";
+import type { restaurantForm } from "../api/registerRestaurant";
+import registerResturantForm from "../api/registerRestaurant";
+import { useNavigate } from "react-router";
+import { useState } from "react";
+import { toast } from "sonner";
+import { Pattern } from "./AvtarUpload";
+import type { FileWithPreview } from "@/hooks/use-file-upload";
+import Loader from "@/components/Loader";
+import fetchRestaurant from "@/middleware/fetchrestaurant";
+import type { AxiosError } from "axios";
+
+type serverFormError = {
+  message:string
+  errors: {
+    phno?: string[],
+    email?: string[],
+    name?: string[]
+  }
+}
+export default function RegisterRestaurant() {
+  const navigate = useNavigate()
+  const [submitting, setSubmitting] = useState(false);
+  async function submit(form: restaurantForm) {
+    setSubmitting(true)
+    try {
+      const response = await registerResturantForm(form);
+      setSubmitting(false);
+      if (response.status === 201) {
+        await fetchRestaurant(response.data.id, true)//re fetch the restaurant
+        toast('restaurant stored', { description: "restaurant registraion successfull" })
+        navigate(`../address/`)
+      }
+    }
+    catch (error) {
+      setSubmitting(false)
+      const err = error as AxiosError
+
+      if (err.status === 422) {
+        const serverformerror = err.response?.data as unknown as serverFormError
+        if (serverformerror.errors.phno) setError('phno', { type: "server", message: serverformerror.errors.phno!.join(' | ') })
+        if (serverformerror.errors.name) setError('name', { type: "server", message: serverformerror.errors.name!.join(' | ') })
+        if(serverformerror.errors.email)setError('email', { type: "server", message: serverformerror.errors.email!.join(' | ') })
+        toast.error('data not properly filled')
+      }
+    }
+  }
+  const { register, handleSubmit, formState: { errors },setValue,setError} = useForm<restaurantForm>({
+    defaultValues: {
+      'name':'',
+      'email': '',
+      'phno': '',
+      'trademark':null,
+    }
+  });
+
+  return (
+    <Card className="md:max-w-[30%] max-h-[800px] m-auto my-7 p-2 max-w-[90%]">
+      <CardHeader>
+
+        <CardTitle>Basic Detail!</CardTitle>
+
+        <CardDescription>
+           Fill the form to get started
+        </CardDescription>
+
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={handleSubmit(submit)} id="registration-form">
+
+          <Field>
+            <Pattern onFileChange={(file:FileWithPreview|null)=>setValue('trademark',file)}/>
+            <FieldLabel htmlFor="input-field-name">Name of restaurant:</FieldLabel>
+                <Input
+              id="input-field-name"
+              placeholder="Caffe Yum"
+              type="text" {
+              ...register('name', { required: "restaurant name can't be empty" })}
+                />
+                <FieldDescription>
+                  {errors.name?.message}
+                </FieldDescription>
+          </Field>
+          <Field>
+                <FieldLabel htmlFor="input-field-email">Email</FieldLabel>
+                <Input
+              id="input-field-email"
+              placeholder="xyz@rms.com"
+              type="email" {
+              ...register('email', { required: "email can't be empty" })}
+                />
+                <FieldDescription>
+                  {errors.email?.message}
+                </FieldDescription>
+          </Field>
+          <Field>
+                <FieldLabel htmlFor="input-field-phno">Phone no</FieldLabel>
+                <Input
+              id="input-field-phno"
+              placeholder="phone number"
+              type="tel"
+              {...register('phno', {
+                required: "phone number can't be empty",minLength:{value:10,message:"phone number lest then 10 digit"},
+              })}
+                />
+                <FieldDescription>
+                  {errors.phno?.message}
+                </FieldDescription>
+          </Field>
+
+        </form>
+      </CardContent>
+      <CardFooter className="flex-col gap-2">
+        <Loader displayText="registering restaurnat" show={submitting}>
+        <Button type="submit" className="w-full" form="registration-form" variant={'outline'} disabled={submitting}>
+          register my restaurant
+        </Button>
+        </Loader>
+
+      </CardFooter>
+    </Card>
+  )
+}

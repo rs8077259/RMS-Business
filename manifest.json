@@ -1,0 +1,21 @@
+{
+  "short_name": "RMSBusiness",
+  "name": "Restaurant Mangement System Business",
+  "icons": [
+    {
+      "src": "./public/vite.svg",
+      "sizes": "192x192",
+      "type": "image/svg"
+    },
+    {
+      "src": "/favicon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "black",
+  "background_color": "white",
+  "permissions": ["geolocation","notifications"]
+}
