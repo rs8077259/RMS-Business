@@ -1,7 +1,6 @@
 import {
   Card,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
@@ -19,6 +18,7 @@ import { useRestaurantStore } from "@/store/restaurantStore"
 import OSMComponent, {
   type Address,
   type latlong,
+  type location_detail,
 } from "@/components/map/Leaflet"
 
 import { useEffect, useState } from "react"
@@ -36,15 +36,20 @@ import type { RestaurantAddressForm } from "../api/registerRestaurantAddress"
 import submitRestaurantAddress from "../api/registerRestaurantAddress"
 import { toast } from "sonner"
 import type { AxiosError } from "axios"
-import fetchRestaurant from "@/middleware/fetchrestaurant"
-import { LocateFixedIcon, } from "lucide-react"
+import fetchRestaurant from "@/utils/fetchrestaurant"
+import { FormIcon, LocateFixedIcon, MapIcon } from "lucide-react"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { fetch_location_ditail } from "@/utils/fetchLocation"
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
 export default function RegisterRestaurantAddress() {
-  const params = useParams<{ context_id: string }>()
+  const params = useParams<{ id: string }>()
   const [markerPostion, setMarkerPosition] = useState<latlong | null>(null)
   const [districts, setDistricts] = useState([])
   const [states, setStates] = useState([])
   const [address, setAddress] = useState<Address | null>(null)
   const navigate = useNavigate()
+  const [tempAddress, setTempAddress] = useState<Address | null>(null)
+  const [tab,setTab]=useState('map')
 
   const {
     register,
@@ -68,15 +73,24 @@ export default function RegisterRestaurantAddress() {
       lng: markerPostion?.lng || 44.0,
     },
   })
+  const [alertOpen, setAlertOpen] = useState(false);
+  useEffect(function () {
+    fetch_location_ditail(markerPostion).then((detail: location_detail) => {
+      if (markerPostion) {
+        setTempAddress(detail.address)
+        setAlertOpen(true)
+      }
+
+      })
+      },[markerPostion,setMarkerPosition])
   useEffect(() => {
     if (!useRestaurantStore.getState().restaurant) {
-      if (params.context_id) {
-        fetchRestaurant(params.context_id)
-        setValue('restaurant_id', useRestaurantStore.getState().restaurant!.id)
+      if (params.id) {
+        fetchRestaurant(params.id).then(()=>{setValue("restaurant_id", useRestaurantStore.getState().restaurant!.id)})
+
       }
-    }
-    else {
-      setValue('restaurant_id',useRestaurantStore.getState().restaurant!.id)
+    } else {
+      setValue("restaurant_id", useRestaurantStore.getState().restaurant!.id)
     }
 
     laravelApi("public/data/states")
@@ -84,7 +98,7 @@ export default function RegisterRestaurantAddress() {
       .catch((error) => console.log(error))
   }, [])
   useEffect(() => {
-    setValue("building", address?.amenity ||address?.house_number|| "")
+    setValue("building", address?.amenity || address?.house_number || "")
     setValue(
       "locality",
       address?.village ||
@@ -100,11 +114,17 @@ export default function RegisterRestaurantAddress() {
       address?.city_district ||
         address?.city ||
         address?.town ||
-      address?.hamlet ||
-      address?.sub_district||
+        address?.hamlet ||
+        address?.sub_district ||
         ""
     )
-    setValue("district", address?.state_district || address?.district||address?.city_district|| "")
+    setValue(
+      "district",
+      address?.state_district ||
+        address?.district ||
+        address?.city_district ||
+        ""
+    )
     setValue("state", address?.state || "")
     setValue("postcode", address?.postcode || 0)
     setValue("lat", markerPostion?.lat || 0.0)
@@ -121,214 +141,253 @@ export default function RegisterRestaurantAddress() {
     try {
       const resonse = await submitRestaurantAddress(addressForm)
       if (resonse.status === 201) {
-        toast('Address Registerd', { description: "succesfully added your location to our server" })
-        if(localStorage.getItem('context_id'))
-          await fetchRestaurant(localStorage.getItem('context_id')!,true)
-        navigate("../license")
+        toast("Address Registerd", {
+          description: "succesfully added your location to our server",
+        })
+        if (params.id) await fetchRestaurant(params.id, true)
+        navigate(`../license`)
       }
-
-    }
-    catch (error) {
+    } catch (error) {
       const err = error as AxiosError
-    if (err.response?.status === 422)
-        toast('Unable to Process', { description: "Sorry but there is problem while prcessing you request please rechek and submit again" })
+      if (err.response?.status === 422)
+        toast("Unable to Process", {
+          description:
+            "Sorry but there is problem while prcessing you request please rechek and submit again",
+        })
       else if (err.response?.status === 403)
-        toast("Address write failed", { description: "You are not authorised to do this action" })
+        toast("Address write failed", {
+          description: "You are not authorised to do this action",
+        })
     }
   }
 
   return (
-    <Card className="max-w-300 min-w-260">
-      <Button className="fixed top-10 right-0 w-10 h-10"
-        onClick={() => (navigator.geolocation.getCurrentPosition((position) => { setMarkerPosition({ 'lat':position.coords.latitude,'lng':position.coords.longitude }) }))}
+    <Card className="m-auto max-w-150 bg-background ring-0">
 
+      <Button
+        className="fixed top-10 right-0 h-10 w-10"
+        onClick={() =>
+          navigator.geolocation.getCurrentPosition((position) => {
+            setMarkerPosition({
+              lat: position.coords.latitude,
+              lng: position.coords.longitude,
+            })
+          })
+        }
       >
-        <LocateFixedIcon size={10}
-         /></Button>
-      <CardHeader>
-        <CardTitle>Basic Detail!</CardTitle>
-
-        <CardDescription>Fill the form to get started</CardDescription>
+        <LocateFixedIcon size={10} />
+      </Button>
+      <CardHeader className="text-center">
+        <CardTitle className="text-3xl font-bold">Mark Your Location Online</CardTitle>
       </CardHeader>
       <CardContent>
-        <form
-          id="registration-form"
-          onSubmit={handleSubmit(submit)}
-        >
-          <Input
-          hidden
-            {...register("restaurant_id", { required: "needed" })}
-          />
-          <div className="grid grid-cols-2 gap-2">
-            <Controller
-              name="state"
-              control={control}
-              render={({ field, fieldState }) => (
-                <Field>
-                  <FieldLabel htmlFor="input-field-state">State</FieldLabel>
+        <AlertDialog open={alertOpen} onOpenChange={setAlertOpen}>
+                    <AlertDialogContent className="z-[99999]">
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Address Autofill</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          Do you want to autofill your address based on your current location,all previous value will be removed
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>I'll fill it my own</AlertDialogCancel>
+                        <AlertDialogAction onClick={()=>{setAddress (tempAddress)}}>Fill it</AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+        <Tabs value={tab} onValueChange={value=>setTab(value)}>
+          <TabsList className="my-3">
 
-                  <Combobox items={states} {...field} id={field.name}>
-                    <ComboboxInput placeholder="New Delhi" />
-                    <ComboboxContent>
-                      <ComboboxEmpty>No items found.</ComboboxEmpty>
-                      <ComboboxList>
-                        {(item) => (
-                          <ComboboxItem
-                            key={item}
-                            value={item}
-                            onClick={() => {
-                              setValue("state", item)
-                            }}
-                          >
-                            {item}
-                          </ComboboxItem>
-                        )}
-                      </ComboboxList>
-                    </ComboboxContent>
-                  </Combobox>
-                  <FieldDescription>select state</FieldDescription>
-                  {fieldState.invalid && (
-                    <FieldError errors={[fieldState.error]} />
-                  )}
-                </Field>
-              )}
-            />
-
-            <Field>
-              <FieldLabel htmlFor="input-field-postcode">PostCode</FieldLabel>
+            <TabsTrigger value="map">
+              <MapIcon />
+              Choose from map
+            </TabsTrigger>
+            <TabsTrigger value="form">
+              <FormIcon />
+              Fill Form
+            </TabsTrigger>
+          </TabsList>
+          <TabsContent value="form" >
+            <form id="registration-form" onSubmit={handleSubmit(submit)}>
               <Input
-                id="input-field-postcode"
-                placeholder="your postalcode"
-                type="tel"
-                {...register("postcode", {
-                  required: "postcode can't be empty",
-                  minLength: {
-                    value: 6,
-                    message: "postcode in india is of 6 number",
-                  },
-                  maxLength: 6,
-                })}
+                hidden
+                {...register("restaurant_id", { required: "needed" })}
               />
-              <FieldDescription>{errors.postcode?.message}</FieldDescription>
-            </Field>
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <div>
-              <Controller
-                name="district"
-                control={control}
-                render={({ field, fieldState }) => (
-                  <Field>
-                    <FieldLabel htmlFor="input-field-district">
-                      District
-                    </FieldLabel>
 
-                    <Combobox items={districts} {...field} id={field.name} >
-                      <ComboboxInput placeholder="Your District" />
-                      <ComboboxContent>
-                        <ComboboxEmpty >No items found.</ComboboxEmpty>
+                <Field>
+                  <FieldLabel htmlFor="input-field-building">House</FieldLabel>
+                  <Input
+                    id="input-field-building"
+                    placeholder="house"
+                    type="text"
+                    {...register("building", {
+                      required: "building information can't be empty",
+                    })}
+                  />
 
-                        <ComboboxList  >
-                          {(item) => (
-                            <ComboboxItem
-                              key={item.district}
-                              value={item.district}
-                              onClick={() =>
-                                item.district &&
-                                setMarkerPosition({
-                                  lat: item.latitude,
-                                  lng: item.longitude,
-                                })
-                              }
-                            >
-                              {item.district}
-                            </ComboboxItem>
+                  <FieldDescription>
+                    {errors.building?.message}
+                  </FieldDescription>
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="input-field-locality">
+                    Localty/Village
+                  </FieldLabel>
+                  <Input
+                    id="input-field-locality"
+                    placeholder="village or locality name"
+                    type="text"
+                    {...register("locality", {
+                      required: "locality can't be empty",
+                    })}
+                  />
+                  <FieldDescription>
+                    {errors.locality?.message}
+                  </FieldDescription>
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="input-field-suburb">Suburb</FieldLabel>
+                  <Input
+                    id="input-field-"
+                    placeholder="suburb"
+                    type="text"
+                    {...register("suburb")}
+                  />
+                  <FieldDescription>{errors.suburb?.message}</FieldDescription>
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="input-field-city">City</FieldLabel>
+                  <Input
+                    id="input-field-city"
+                    placeholder="city"
+                    type="city"
+                    {...register("city", { required: "city can't be empty" })}
+                  />
+                  <FieldDescription>{errors.city?.message}</FieldDescription>
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="input-field-postcode">
+                    PostCode
+                  </FieldLabel>
+                  <Input
+                    id="input-field-postcode"
+                    placeholder="your postalcode"
+                    type="tel"
+                    {...register("postcode", {
+                      required: "postcode can't be empty",
+                      minLength: {
+                        value: 6,
+                        message: "postcode in india is of 6 number",
+                      },
+                      maxLength: 6,
+                    })}
+                  />
+                  <FieldDescription>
+                    {errors.postcode?.message}
+                  </FieldDescription>
+                </Field>
+              <Input
+                hidden
+                {...register("lat", { required: "this field is requird" })}
+              />
+              <Input
+                hidden
+                {...register("lng", { required: "this field is required" })}
+              />
+            </form>
+          </TabsContent>
+          <TabsContent value="map">
+            <Controller
+                          name="state"
+                          control={control}
+                          render={({ field, fieldState }) => (
+                            <Field>
+                              <FieldLabel htmlFor="input-field-state">State</FieldLabel>
+
+                              <Combobox items={states} {...field} id={field.name} onValueChange={()=>{setValue('district','')}} >
+                                <ComboboxInput placeholder="New Delhi" />
+                                <ComboboxContent side="top">
+                                  <ComboboxEmpty>No items found.</ComboboxEmpty>
+                                  <ComboboxList>
+                                    {(item) => (
+                                      <ComboboxItem
+                                        key={item}
+                                        value={item}
+                                        onClick={() => {
+                                          setValue("state", item)
+                                        }}
+                                      >
+                                        {item}
+                                      </ComboboxItem>
+                                    )}
+                                  </ComboboxList>
+                                </ComboboxContent>
+                              </Combobox>
+                              <FieldDescription>select state</FieldDescription>
+                              {fieldState.invalid && (
+                                <FieldError errors={[fieldState.error]} />
+                              )}
+                            </Field>
                           )}
-                        </ComboboxList>
-                      </ComboboxContent>
-                    </Combobox>
-                    <FieldDescription>select your district</FieldDescription>
-                    {fieldState.invalid && (
-                      <FieldError errors={[fieldState.error]} />
-                    )}
-                  </Field>
-                )}
-              />
-              <Field>
-                <FieldLabel htmlFor="input-field-building">House</FieldLabel>
-                <Input
-                  id="input-field-building"
-                  placeholder="house"
-                  type="text"
-                  {...register("building", {
-                    required: "building information can't be empty",
-                  })}
-                />
+                        />
 
-                <FieldDescription>{errors.building?.message}</FieldDescription>
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="input-field-locality">
-                  Localty/Village
-                </FieldLabel>
-                <Input
-                  id="input-field-locality"
-                  placeholder="village or locality name"
-                  type="text"
-                  {...register("locality", {
-                    required: "locality can't be empty",
-                  })}
-                />
-                <FieldDescription>{errors.locality?.message}</FieldDescription>
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="input-field-suburb">Suburb</FieldLabel>
-                <Input
-                  id="input-field-"
-                  placeholder="suburb"
-                  type="text"
-                  {...register("suburb")}
-                />
-                <FieldDescription>{errors.suburb?.message}</FieldDescription>
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="input-field-city">City</FieldLabel>
-                <Input
-                  id="input-field-city"
-                  placeholder="city"
-                  type="city"
-                  {...register("city", { required: "city can't be empty" })}
-                />
-                <FieldDescription>{errors.city?.message}</FieldDescription>
-              </Field>
+                          <Controller
+                            name="district"
+                            control={control}
+                            render={({ field, fieldState }) => (
+                              <Field>
+                                <FieldLabel htmlFor="input-field-district">
+                                  District
+                                </FieldLabel>
 
-            </div>
+                                <Combobox items={districts} {...field} id={field.name} onValueChange={(value)=>setValue('district',value!)}>
+                                  <ComboboxInput placeholder="Your District" />
+                                  <ComboboxContent side="top" className='z-[99999999]'>
+                                    <ComboboxEmpty>No items found.</ComboboxEmpty>
+
+                                    <ComboboxList >
+                                      {(item) => (
+                                        <ComboboxItem
+                                          key={item.district}
+                                          value={item.district}
+                                          onClick={() => {
+                                            return item.district &&
+                                            setMarkerPosition({
+                                              lat: item.latitude,
+                                              lng: item.longitude,
+                                            })}
+                                          }
+
+                                        >
+                                          {item.district}
+                                        </ComboboxItem>
+                                      )}
+                                    </ComboboxList>
+                                  </ComboboxContent>
+                                </Combobox>
+                                <FieldDescription>select your district</FieldDescription>
+                                {fieldState.invalid && (
+                                  <FieldError errors={[fieldState.error]} />
+                                )}
+                              </Field>
+                            )}
+                          />
+
+
             <OSMComponent
               className="h-[326px] max-h-full w-full max-w-full"
               markerPosition={markerPostion}
               setMarkerPosition={setMarkerPosition}
-              setAddress={setAddress}
             />
-          </div>
-          <Input
-            hidden
-            {...register("lat", { required: "this field is requird" })}
-          />
-          <Input
-            hidden
-            {...register("lng", { required: "this field is required" })}
-          />
-        </form>
+
+          </TabsContent>
+        </Tabs>
       </CardContent>
       <CardFooter className="flex-col gap-2">
-        <Button
-          type="submit"
-          className="w-full"
-          form="registration-form"
-          variant={"outline"}
-        >
+        {tab==='map'?<Button className="ml-auto" onClick={()=>setTab('form')}>See in form</Button>:<Button type="submit" className="w-full py-3" form="registration-form">
           register address
-        </Button>
+        </Button>}
+
       </CardFooter>
     </Card>
   )

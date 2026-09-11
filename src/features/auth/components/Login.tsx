@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useForm } from "react-hook-form";
@@ -13,7 +13,8 @@ import setTimeToLocalStorage from "../api/localstoragestore";
 import type { AxiosError } from "axios";
 import type { loginResponse } from "../types/LoginResponse";
 import { NavLink } from "react-router";
-import Loader from "@/components/Loader";
+import Loader from "@/components/loader-ui/Loader";
+import fetchUserFromServer from "@/utils/fetchUser";
 
 
 
@@ -28,6 +29,7 @@ export default function Login() {
       const response = await login(data as loginFormData)
       const JSONData:loginResponse = response.data
       setTimeToLocalStorage(JSONData['token'])
+      fetchUserFromServer()
       setSubmitting(false)
       setLoginError({header:'',message:''})
       toast("Login Successfull", {description:"wecome again..."});
@@ -45,21 +47,16 @@ export default function Login() {
     }
   });
   return (
-    <Card className="">
-      <CardHeader>
+    <Card className="sm:w-full sm:mx-2 md:w-120 md:m-auto bg-background border-background ring-0">
+      <CardHeader className="text-center">
 
-        <CardTitle>Sign-In!</CardTitle>
+        <CardTitle className="font-bold text-3xl ">Sing in to RMS Business</CardTitle>
         {loginError.header && (<Alert variant="destructive" className="max-x-md">
           <AlertCircleIcon />
           <AlertTitle>{loginError.header}</AlertTitle>
           <AlertDescription>{loginError.message}</AlertDescription>
         </Alert>)}
-        <CardDescription>
-            Enter your email below to login to your account
-        </CardDescription>
-        <CardAction>
-              <Button variant="link" asChild><NavLink to={'/register'}>new user</NavLink></Button>
-        </CardAction>
+
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(submit)} id="registration-form">
@@ -67,7 +64,8 @@ export default function Login() {
 
           <Field>
                 <FieldLabel htmlFor="input-field-email">Email</FieldLabel>
-                <Input
+            <Input
+            className=""
               id="input-field-email"
               placeholder="xyz@rms.com"
               type="email" {
@@ -98,8 +96,10 @@ export default function Login() {
         <Loader show={submitting} >
         <Button type="submit" className="w-full" form="registration-form">
           login
-        </Button>
-      </Loader>
+          </Button>
+
+        </Loader>
+         <span>don't have an account? <Button variant="link" asChild className="p-0 m-0"><NavLink to={'/register'}>register</NavLink></Button></span>
 
       </CardFooter>
     </Card>

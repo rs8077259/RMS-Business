@@ -1,143 +1,157 @@
-import Create from "./pages/Create"
-import UserLoginPage from "./pages/UserLogin.page"
-import UserRegistrationPage from "./pages/UserRegistration.page"
-import requireGuest from "./middleware/requireGuest"
-import requireUser from "./middleware/requireUser"
-import OnBoard from "./pages/Onboard.page"
-import hasPermission, { hasContextPermission } from "./middleware/hasPermission"
-import { redirect, type RouteObject } from "react-router"
-import RegisterRestaurant from "./features/restaurant/components/RegisterRestaurant"
-import RegisterRestaurantAddress from "./features/restaurant/components/RegisterRestaurantAddress"
-import fetchRestaurant from "./middleware/fetchrestaurant"
-import { useRestaurantStore } from "./store/restaurantStore"
-import RestaurantLicenseForm from "./features/restaurant/components/RestaurantLicenseForm"
+import { type RouteObject } from "react-router"
+import userRequired from "./middleware/userRequired"
+import Login from "./features/auth/components/Login"
+import Register from "./features/auth/components/Register"
+import AppLayout from "./pages/Layout"
 import EmailVerify from "./pages/EmailVerify"
-import ForeBidden from "./pages/Forebidden"
 import Layout from "./features/restaurant/components/Dashboard/Layout"
-import Employees from "./features/restaurant/components/Dashboard/Employees"
+import RegisterRestaurantAddress from "./features/restaurant/components/RegisterRestaurantAddress"
+import RestaurantLicenseForm from "./features/restaurant/components/RestaurantLicenseForm"
 import RestaurantTiming from "./features/restaurant/components/RestaurantTime"
-import CardForm from "./pages/CardForm.pages"
+import RegisterRestaurant from "./features/restaurant/components/RegisterRestaurant"
+import hasPermission, { hasContextPermission } from "./utils/hasPermission"
+import fetchRestaurant from "./utils/fetchrestaurant"
+import Employees from "./features/restaurant/components/Employees"
 import FoodMenu from "./features/restaurant/components/FoodMenu"
+import OnBoard from "./pages/Onboard.page"
+import { fetchBusiness } from "./utils/fetchBusiness"
+import TestPayment from "./pages/TestPayment"
+import EmployeeRequest from "./features/employee/pages/EmployeeRequest"
 
-const route:RouteObject[] = [
+const route: RouteObject[] = [
   {
     path: "/",
     children: [
       {
-        path: 'forebidden',
-        Component: ForeBidden
+        index: true,
+        lazy: async () => {
+          const { default: Component } = await import("./pages/Home")
+          return{Component}
+        }
+    },
+      {
+        path: "onboard",
+        Component: OnBoard,
       },
       {
-        path: 'testf',
-        Component:RestaurantTiming
+        path: 'pricing',
+        Component:TestPayment
       },
+
       {
-        loader: requireGuest,
+        // unauthenticated user routes
+        Component: AppLayout,
+        middleware: [userRequired(false, "/dashboard/restaurant")],
         children: [
           {
             path: "login",
-            Component: UserLoginPage,
+            Component: Login,
           },
           {
             path: "register",
-            Component: UserRegistrationPage,
+            Component: Register,
           },
+
         ],
       },
       {
-        loader: requireUser,
+        //authenticated user routes
+        middleware: [userRequired()],
         children: [
           {
-            path: "onboard",
-            Component: OnBoard,
-          },
-          {
-            path: "email/verify/:id/:token",
-            Component: EmailVerify,
-          },
-        ],
-      },
-      {
-        path: "dashboard/",
-        middleware: [requireUser],
-        children: [
-          {
-            path: "",
-            Component: Layout,
-          },
-          {
-            path: "create",
-            Component: Create,
-          },
-        ],
-      },
-      {
-        path: "restaurant/",
-        middleware: [requireUser],
-        children: [
-          {
-            path: "register/",
-            loader: () => {
-              if (!hasPermission(["restaurnat.create"])) {
-                throw redirect("/forbidden")
-              }
-            },
+            path: 'employee',
             children: [
               {
-                index: true,
-                Component: RegisterRestaurant,
-              },
-            ],
-          },
-          {
-            path: 'dashboard',
-            Component: Layout,
-            children: [
-              {
-                path: 'users',
-                Component:Employees,
-              },
-              {
-                path: 'menu',
-                Component:FoodMenu
+                path: 'request/:id/:token',
+                Component: EmployeeRequest
               }
             ]
           },
           {
-            Component:CardForm,
-            loader: async () => {
-              if(localStorage.getItem('context')==='res'){
-                if (!await fetchRestaurant())
-                  throw redirect("/restaurant not found")
-              }
-              else
-                  throw redirect("/contextproblem")
-              console.log(useRestaurantStore.getState().restaurant)
-              console.log(hasContextPermission(["restaurant.modify"]))
-              if (!hasContextPermission(["restaurant.modify"]))
-                throw redirect("/forebidden")
-            },
+            //restaurant setup
+            path: "restaurant",
+
+            Component: AppLayout,
             children: [
               {
-                path: "address",
-                Component: RegisterRestaurantAddress,
+                loader: () => {
+                  if (!hasPermission(["restaurant.create"])) {
+                    throw new Response("Forebidden", {
+                      status: 403,
+                      statusText:
+                        "premission to create a restaurnat is not available",
+                    })
+                  }
+                },
+                path: "register",
+                Component: RegisterRestaurant,
               },
               {
-                path: "license",
-                Component: RestaurantLicenseForm,
-              },
-              {
-                path: 'timing',
-                Component:RestaurantTiming
-              }
+                path: ":id",
+                loader: async function ({ params }) {
+                  await fetchRestaurant(params.id)
+                  if (!hasContextPermission(["restaurant.modify"])) {
+                    throw new Response("Forbidden", {
+                      status: 403,
+                      statusText:
+                        "You don't have permission to midfy the restaurant",
+                    })
+                  }
+                },
 
+                children: [
+                  {
+                    path: "address",
+                    Component: RegisterRestaurantAddress,
+                  },
+                  {
+                    path: "license",
+                    Component: RestaurantLicenseForm,
+                  },
+                  {
+                    path: "timing",
+                    Component: RestaurantTiming,
+                  },
+                ],
+              },
+            ],
+          },
+          {
+            //mail varification route
+            path: "email/verify/:id/:token",
+            Component: EmailVerify,
+          },
+          {
+            //dashboard
+            path: "dashboard",
+            children: [
+              {
+                path: "restaurant",
+                Component: Layout,
+                loader: async function () {
+                  await fetchBusiness()
+                },
+                children: [
+                  {
+                    path: ":id",
+                    children: [
+                      {
+                        path: "users",
+                        Component: Employees,
+                      },
+                      {
+                        path: "menu",
+                        Component: FoodMenu,
+                      },
+                    ],
+                  },
+                ],
+              },
             ],
           },
         ],
       },
-    ]
-  }
-
+    ],
+  },
 ]
-
 export default route

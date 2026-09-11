@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Dialog, DialogContent, DialogTrigger } from "./ui/dialog";
+import { Dialog, DialogContent, DialogTrigger } from "../ui/dialog";
 import "@/components/style/loader.css"
 export default function Loader({ children,show,displayText }:{children:ReactNode,displayText?:string,show:boolean}) {
   return (

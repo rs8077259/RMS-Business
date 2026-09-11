@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent,CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { useForm } from "react-hook-form";
@@ -10,9 +10,10 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Pattern } from "./AvtarUpload";
 import type { FileWithPreview } from "@/hooks/use-file-upload";
-import Loader from "@/components/Loader";
-import fetchRestaurant from "@/middleware/fetchrestaurant";
+import Loader from "@/components/loader-ui/Loader";
+import fetchRestaurant from "@/utils/fetchrestaurant";
 import type { AxiosError } from "axios";
+import { useRestaurantStore } from "@/store/restaurantStore";
 
 type serverFormError = {
   message:string
@@ -33,7 +34,7 @@ export default function RegisterRestaurant() {
       if (response.status === 201) {
         await fetchRestaurant(response.data.id, true)//re fetch the restaurant
         toast('restaurant stored', { description: "restaurant registraion successfull" })
-        navigate(`../address/`)
+        navigate(`../${useRestaurantStore.getState().restaurant?.id}/address/`)
       }
     }
     catch (error) {
@@ -59,14 +60,9 @@ export default function RegisterRestaurant() {
   });
 
   return (
-    <Card className="md:max-w-[30%] max-h-[800px] m-auto my-7 p-2 max-w-[90%]">
-      <CardHeader>
-
-        <CardTitle>Basic Detail!</CardTitle>
-
-        <CardDescription>
-           Fill the form to get started
-        </CardDescription>
+    <Card className="sm:w-[85%] md:min-w-[350px] max-h-[800px] m-auto my-7 p-2 md:max-w-[500px] dark:bg-background ring-0">
+      <CardHeader className="text-center">
+        <CardTitle className="text-3xl font-bold">Let's start with restaurant's name</CardTitle>
 
       </CardHeader>
       <CardContent>
@@ -77,7 +73,7 @@ export default function RegisterRestaurant() {
             <FieldLabel htmlFor="input-field-name">Name of restaurant:</FieldLabel>
                 <Input
               id="input-field-name"
-              placeholder="Caffe Yum"
+              placeholder="Cafe Yum"
               type="text" {
               ...register('name', { required: "restaurant name can't be empty" })}
                 />
@@ -116,7 +112,7 @@ export default function RegisterRestaurant() {
       </CardContent>
       <CardFooter className="flex-col gap-2">
         <Loader displayText="registering restaurnat" show={submitting}>
-        <Button type="submit" className="w-full" form="registration-form" variant={'outline'} disabled={submitting}>
+        <Button type="submit" className="w-full" form="registration-form"  disabled={submitting}>
           register my restaurant
         </Button>
         </Loader>

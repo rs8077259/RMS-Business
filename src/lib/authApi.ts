@@ -10,10 +10,10 @@ const laravelAuthApi = axios.create({
 })
 
 laravelAuthApi.interceptors.request.use(
-  function (config) {
+  async function (config) {
     const time = (localStorage.getItem('access_token_exp')as unknown) as number
     if ((time - Date.now()) < 1000)
-      refreshToken()
+      await refreshToken()
     return config
   },
   function (error) {

@@ -1,3 +1,10 @@
+export type subscription = {
+  starts:string,
+  ends: string,
+  subscription: {
+    subscription:string
+  }
+}
 export type user = {
   id:string,
   name: string,
@@ -10,6 +17,7 @@ export type user = {
   created_at: string,
   updated_at: string,
   roles: string[],
-  permissions:string[]
+  permissions: string[]
+  subscription:subscription
 
 }

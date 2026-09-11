@@ -1,6 +1,6 @@
 import { useRestaurantStore } from "@/store/restaurantStore";
 import { useUserStore } from "@/store/userStore";
-import fetchUserFromServer from "../middleware/fetchUser";
+import fetchUserFromServer from "../utils/fetchUser";
 
 export default async function hasPermission(permissions: string[]) {
   if (!useUserStore.getState().user) {

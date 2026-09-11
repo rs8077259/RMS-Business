@@ -11,8 +11,8 @@ import type { RegisterFormData } from "../api/register";
 import send_register from "../api/register";
 import type { AxiosError } from "axios";
 import setTimeToLocalStorage from "../api/localstoragestore";
-import { useNavigate } from "react-router";
-import Loader from "@/components/Loader";
+import { NavLink, useNavigate } from "react-router";
+import Loader from "@/components/loader-ui/Loader";
 
 export default function Register() {
   const [submitting, setSubmitting] = useState(false);
@@ -46,19 +46,18 @@ export default function Register() {
 
 
   }
-  const { register, handleSubmit, formState: { errors },getValues } = useForm({
+  const { register, handleSubmit, formState: { errors } } = useForm({
     defaultValues: {
       'name': '',
       'email': '',
       'password': '',
-      'confirm_password': '',
       'phno':''
     }
   });
   return (
-    <Card className="sm:w-full md:w-120 m-auto">
-      <CardHeader>
-        <CardTitle>Register with us!</CardTitle>
+    <Card className="sm:w-full md:w-120 m-auto bg-background ring-0">
+      <CardHeader className="text-center">
+        <CardTitle className="font-bold text-3xl ">You cook, We'll take care of the serving</CardTitle>
         {loginError.header && (<Alert variant="destructive" className="max-x-md">
           <AlertCircleIcon />
           <AlertTitle>{loginError.header}</AlertTitle>
@@ -67,23 +66,36 @@ export default function Register() {
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(submit)} id="registration-form">
-          <Field className="my-2">
-                <FieldLabel htmlFor="input-field-username">Name</FieldLabel>
-                <Input className="h-10 rounded-[8px]"
-                  id="input-field-username"
+          <Field>
+                <FieldLabel htmlFor="input-field-username" className="text-[1.7ch] ">Name</FieldLabel>
+                <Input autoComplete="off"
+              id="input-field-username"
+              placeholder="Raj Singh"
                   type="text"
-                  placeholder="Enter your name"
-                  {...register('name', { required: "name is required" })}
+              {...register('name', { required: "name is required" })}
+
                 />
                 <FieldDescription>
                   {errors.name?.message}
                 </FieldDescription>
           </Field>
-          <Field className="my-2">
-                <FieldLabel htmlFor="input-field-phno">Phone Number</FieldLabel>
-                <Input className="h-10 rounded-[8px]"
+          <Field>
+                          <FieldLabel htmlFor="input-field-email" className="text-[1.7ch] ">Email</FieldLabel>
+            <Input autoComplete="off"
+            placeholder="youemail@rms.business"
+                        id="input-field-email"
+                        type="email" {
+                        ...register('email', { required: "email can't be empty" })}
+                          />
+                          <FieldDescription>
+                            {errors.email?.message}
+                          </FieldDescription>
+                    </Field>
+          <Field>
+                <FieldLabel htmlFor="input-field-phno" className="text-[1.7ch] ">Phone Number</FieldLabel>
+            <Input autoComplete="off"
+            placeholder="1234567890"
               id="input-field-phno"
-              placeholder="Phone Number"
               type="tel"
               {...register('phno', {
                     required: 'phone number is required to contact', minLength: {
@@ -100,23 +112,12 @@ export default function Register() {
                   {errors.phno?.message}
                 </FieldDescription>
           </Field>
-          <Field className="my-2">
-                <FieldLabel htmlFor="input-field-email">Email</FieldLabel>
-                <Input className="h-10 rounded-[8px]"
-              id="input-field-email"
-              placeholder="xyz@rms.com"
-              type="email" {
-              ...register('email', { required: "email can't be empty" })}
-                />
-                <FieldDescription>
-                  {errors.email?.message}
-                </FieldDescription>
-          </Field>
-          <Field className="my-2">
-                <FieldLabel htmlFor="input-field-password">Password</FieldLabel>
-                <Input className="h-10 rounded-[8px]"
+
+          <Field>
+                <FieldLabel htmlFor="input-field-password" className="text-[1.7ch] ">Password</FieldLabel>
+            <Input autoComplete="off"
+            placeholder="keep passoword strong"
               id="input-field-password"
-              placeholder="password"
               type="password"
               {...register('password', {
                 required: "password can't be empty",
@@ -124,21 +125,6 @@ export default function Register() {
                 />
                 <FieldDescription>
                   {errors.password?.message}
-                </FieldDescription>
-          </Field>
-          <Field className="my-2">
-                <FieldLabel htmlFor="input-field-confirm-password">Confirm Password</FieldLabel>
-            <Input className="h-10 rounded-[8px]"
-              id="input-field-confirm-password"
-              placeholder="password"
-              type="password"
-              {...register('confirm_password', {
-                required: "this field can't be empty",
-                validate: (value) => value === getValues('password') || "password don't match with this"
-              })}
-                />
-                <FieldDescription>
-                  {errors.confirm_password?.message}
                 </FieldDescription>
           </Field>
         </form>
@@ -149,6 +135,7 @@ export default function Register() {
             register
             </Button>
         </Loader>
+        <span>already have an account? <Button variant="link" asChild className="p-0 m-0"><NavLink to={'/login'}>login</NavLink></Button></span>
 
       </CardFooter>
     </Card>

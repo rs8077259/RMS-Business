@@ -1,31 +1,29 @@
-import Loader from "@/components/Loader";
+import Loader from "@/components/loader-ui/Loader";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import laravelAuthApi from "@/lib/authApi";
-import fetchRestaurant from "@/middleware/fetchrestaurant";
+import fetchRestaurant from "@/utils/fetchrestaurant";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { useNavigate } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import { toast } from "sonner";
 type LicenseForm = {
   'fssai': string,
   'gst':string
 }
 export default function RestaurantLicenseForm() {
+  const params = useParams<{ id: string }>()
   const navigate = useNavigate()
   async function submit(data: LicenseForm) {
     setSubitting(true);
-    if (localStorage.getItem('context') !== 'res') {
-      throw Error('context don\'t match to restaurant ')
-    }
     data.gst = data.gst.toUpperCase()
-    laravelAuthApi.post(`/restaurant/${localStorage.getItem('context_id')}/license`, data).then(response => {
+    laravelAuthApi.post(`/restaurant/${params.id}/license`, data).then(response => {
       if (response.status === 200){
         toast('license registered', { description: "we got you license, and will be processed soon" })
-        if(localStorage.getItem('context_id')){
-          fetchRestaurant(localStorage.getItem('context_id')!, true).then(()=>{navigate('../timing')})
+        if(params.id){
+          fetchRestaurant(params.id, true).then(()=>{navigate(`../timing`)})
         }
 
       }
@@ -41,15 +39,9 @@ export default function RestaurantLicenseForm() {
   const [submitting, setSubitting] = useState(false);
 
   return (
-    <Card className="md:max-w-[30%] min-h-90 m-auto my-7 p-2 min-w-100 ">
+    <Card className="md:max-w-[30%] min-h-90 m-auto my-7 p-2 min-w-100 bg-background ring-0 ">
       <CardHeader>
-
-        <CardTitle>Basic Detail!</CardTitle>
-
-        <CardDescription>
-           Fill the form to get started
-        </CardDescription>
-
+        <CardTitle className="text-3xl font-bold">You'r Business License</CardTitle>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(submit)} id="registration-form">
@@ -86,9 +78,9 @@ export default function RestaurantLicenseForm() {
         </form>
       </CardContent>
       <CardFooter className="flex-col gap-2">
-        <Loader show={submitting} displayText="uploading your license">
-          <Button type="submit" className="w-full" form="registration-form" variant={'outline'} >
-          register my restaurant
+        <Loader show={submitting}>
+          <Button type="submit" className="w-full" form="registration-form">
+            submit license
           </Button>
         </Loader>
 

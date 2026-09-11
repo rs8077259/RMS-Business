@@ -1,36 +1,284 @@
-import Loader from "@/components/Loader";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import laravelAuthApi from "@/lib/authApi";
-import React, { useState } from "react";
-
+import Loader from "@/components/loader-ui/Loader"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardTitle } from "@/components/ui/card"
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel"
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import laravelAuthApi from "@/lib/authApi"
+import { Citrus, Download, EllipsisVertical, FileSpreadsheet, Image,Upload } from "lucide-react"
+import React, { useEffect, useState } from "react"
+import { useParams } from "react-router"
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table"
+import {
+  Popover,
+  PopoverContent,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverTrigger,
+} from "@/components/ui/popover"
+import { Toggle } from "@/components/ui/toggle"
+import type { Food, FoodImages } from "@/types/foodMenu"
+import { PlusIcon } from "@phosphor-icons/react/dist/ssr"
+import vegLogo from "@/assets/images/veg.png"
+import nonvegLogo from "@/assets/images/nonveg.png"
+import { useIsMobile } from "@/hooks/use-mobile"
+import UploadFoodImages from "./UploadFoodIages"
 export default function FoodMenu() {
-  const [submitting, setSubmitting] = useState(false)
-  async function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
-    setSubmitting(true);
-    event.preventDefault()
-    const formData = new FormData(event.currentTarget);
-    laravelAuthApi.post(`/restaurant/${localStorage.getItem('context_id')}/foodmenu`,formData).then(
-      response => {
-        console.log(response.data)
-      }
-    ).finally(() => {
-      setSubmitting(false)
-    })
+  function fetch_food() {
+    laravelAuthApi
+      .get(`restaurant/${params.id}/foodmenu`)
+      .then(function (response) {
+        const data: Food[] | undefined = response.data
+        if (data) {
+          setImages(Array(data.length).fill(false))
+        }
+        setFoodList(data)
+      })
   }
-  return (
-    <div className="w-full h-full">
-      <header>
-        <form onSubmit={handleSubmit} id="spreadsheetform">
-          <Input type="file" name="spreadsheet"/>
-        </form>
-        <Loader show={submitting} displayText="uploading exel" >
+  const isMobile = useIsMobile()
+  const [submitting, setSubmitting] = useState(false)
+  const [foodList, setFoodList] = useState<Food[] | undefined>()
+  const [images, setImages] = useState(Array(15).fill(false))
+  const params = useParams()
+  async function handleSubmit(event: React.SubmitEvent<HTMLFormElement>) {
+    setSubmitting(true)
+    event.preventDefault()
+    const formData = new FormData(event.currentTarget)
+    laravelAuthApi
+      .post(`/restaurant/${params.id}/foodmenu`, formData)
+      .then((response) => {
+        console.log(response.data)
+        fetch_food()
+      })
+      .finally(() => {
+        setSubmitting(false)
+      })
+  }
 
-          <Button form="spreadsheetform" type="submit">
-            upload exel
-          </Button>
-        </Loader>
+  useEffect(function () {
+    fetch_food()
+  }, [])
+  console.log(foodList)
+  return (
+    <div className="h-full w-full p-4">
+      <header className="">
+        <CardTitle className="mt-4 ml-5 text-2xl font-semibold">
+          Food Menu
+        </CardTitle>
+
+        <div className="my-9 flex flex-row items-center justify-center gap-4 sm:gap-2">
+          <span>
+            <Input
+              type="text"
+              placeholder="food name"
+              className="w-50 rounded-r-none border-r-0 md:w-80"
+            />
+            <Button variant={"outline"} className="rounded-l-none border-l-0">
+              Search
+            </Button>
+          </span>
+          <span>
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button className="bg-green-600 hover:bg-green-700">
+                  <FileSpreadsheet />
+                </Button>
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader className="flex flex-col items-center justify-center text-center">
+                  <FileSpreadsheet className="text-green-600" />
+                  <DialogTitle>spreadsheet menu</DialogTitle>
+                </DialogHeader>
+                <Tabs>
+                  <TabsList>
+                    <TabsTrigger value="download">
+                      <Download />
+                      download
+                    </TabsTrigger>
+                    <TabsTrigger value="upload">
+                      <Upload />
+                      upload
+                    </TabsTrigger>
+                  </TabsList>
+                  <TabsContent value="download">
+                    <h4 className="text-center text-xl font-semibold">
+                      download spreadsheet
+                    </h4>
+                    <div className="mt-4 flex h-40 w-full flex-row items-center justify-center gap-3">
+                      <Button className="h-40 w-40" variant={"outline"}>
+                        Blank Sheet
+                      </Button>
+                      <Button className="h-40 w-40 bg-blue-600">
+                        Filled Sheet
+                      </Button>
+                    </div>
+                  </TabsContent>
+                  <TabsContent value="upload">
+                    <h4 className="text-center text-xl font-semibold">
+                      upload spreadsheet
+                    </h4>
+                    <div className="mt-4 flex h-40 w-full flex-row items-center justify-center gap-3">
+                      <form onSubmit={handleSubmit} id="spreadsheetform">
+                        <Input type="file" name="spreadsheet" required />
+                      </form>
+                      <Loader show={submitting} displayText="uploading exel">
+                        <Button form="spreadsheetform" type="submit">
+                          <Upload />
+                        </Button>
+                      </Loader>
+                    </div>
+                  </TabsContent>
+                </Tabs>
+              </DialogContent>
+            </Dialog>
+          </span>
+        </div>
       </header>
+      <main className="p-4 sm:mt-15 md:mt-18 lg:mt-20">
+        <Card className="m-auto p-4 max-w-225">
+          <Table className="max-w-200 m-auto">
+            <TableCaption>list of food your restaurant offers</TableCaption>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead>Price</TableHead>
+                <TableHead>Time</TableHead>
+                <TableHead className="hidden sm:table-cell">
+                  Food Type
+                </TableHead>
+                <TableHead className="hidden sm:table-cell">
+                  Meal Type
+                </TableHead>
+                <TableHead className="hidden sm:table-cell">Taste</TableHead>
+                <TableHead>Images</TableHead>
+                <TableHead>Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {foodList?.map((value: Food, indexnum: number) => (
+                <React.Fragment key={indexnum}>
+                  <TableRow className="hover:bg-background" key={indexnum}>
+                    <TableCell>{value.name}</TableCell>
+                    <TableCell>{value.price}</TableCell>
+                    <TableCell>{value.cooking_time}</TableCell>
+                    <TableCell className="hidden sm:table-cell w-20" content="">
+                      {value.food_type.type === "veg" ||
+                      value.food_type.type === "vegan" ||
+                      value.food_type.type === "jain" ? (
+                        <img src={vegLogo} className="w-4" />
+                      ) : (
+                        <img src={nonvegLogo} className="w-4" />
+                      )}
+                    </TableCell>
+                    <TableCell className="hidden sm:table-cell">
+                      {value.meal_type.type}
+                    </TableCell>
+                    <TableCell className="hidden sm:table-cell">
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <Button variant="ghost">
+                            <Citrus />
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent align="start">
+                          <PopoverHeader>
+                            <PopoverTitle>Tastes</PopoverTitle>
+                          </PopoverHeader>
+                          <Table>
+                            <TableHeader>
+                              <TableRow>
+                                <TableHead>Taste</TableHead>
+                                <TableHead>Intecity</TableHead>
+                              </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                              {value.taste_categories?.map((value, index) => (
+                                <TableRow key={index}>
+                                  <TableCell>{value.taste}</TableCell>
+                                  <TableCell>{value.value}</TableCell>
+                                </TableRow>
+                              ))}
+                            </TableBody>
+                          </Table>
+                        </PopoverContent>
+                      </Popover>
+                    </TableCell>
+                    <TableCell>
+                      <Toggle
+                        onClick={() =>
+                          setImages((prev) =>
+                            prev.map((value, index) => {
+                              if (index === indexnum) {
+                                return !value
+                              } else {
+                                return value
+                              }
+                            })
+                          )
+                        }
+                      >
+                        <Image />
+                      </Toggle>
+                    </TableCell>
+                    <TableCell>
+                      <EllipsisVertical/>
+                    </TableCell>
+                  </TableRow>
+                  <TableRow hidden={!images[indexnum]} className="bg-card">
+                    <TableCell
+                      colSpan={isMobile ? 5 : 8}
+                      className="relative text-center"
+                    >
+                      <div className="mt-5 flex w-full items-center justify-center">
+                        {
+                          value.images?
+                          <Carousel className="md:w-90">
+
+                            <CarouselContent>
+                                {(value.images).map((current: FoodImages) => {
+                                  return (
+                                    <CarouselItem key={current.id}>
+                                      <img src={current.url} className="h-90 w-90"/>
+                                    </CarouselItem>
+                                  )
+                                })}
+                            </CarouselContent>
+                            <CarouselPrevious />
+                            <CarouselNext />
+                          </Carousel>:"No images"
+                        }
+                      </div>
+
+                      <UploadFoodImages food={value} index={indexnum} setFoodList={setFoodList} />
+                    </TableCell>
+                  </TableRow>
+                </React.Fragment>
+              ))}
+            </TableBody>
+          </Table>
+        </Card>
+      </main>
     </div>
   )
 }

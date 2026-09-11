@@ -8,7 +8,7 @@ export default async function fetchRestaurant(id?: string, refresh: boolean = fa
       throw new Error("context id not given in fetchRestaurant require id")
     }
   }
-  if(refresh)
+  if(!refresh)
     if (useRestaurantStore.getState().restaurant?.id === id)
       return true
   try {

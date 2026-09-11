@@ -1,0 +1,122 @@
+import Create from "./pages/Create"
+import requireUser from "./middleware/requireUser"
+import OnBoard from "./pages/Onboard.page"
+import hasPermission, { hasContextPermission } from "./middleware/hasPermission"
+import { redirect, type RouteObject } from "react-router"
+import RegisterRestaurant from "./features/restaurant/components/RegisterRestaurant"
+import RegisterRestaurantAddress from "./features/restaurant/components/RegisterRestaurantAddress"
+import fetchRestaurant from "./utils/fetchrestaurant"
+import { useRestaurantStore } from "./store/restaurantStore"
+import RestaurantLicenseForm from "./features/restaurant/components/RestaurantLicenseForm"
+import EmailVerify from "./pages/EmailVerify"
+import ForeBidden from "./pages/Forebidden"
+import Layout from "./features/restaurant/components/Dashboard/Layout"
+import AppLayout from "./pages/Layout"
+import Employees from "./features/restaurant/components/Dashboard/Employees"
+import RestaurantTiming from "./features/restaurant/components/RestaurantTime"
+import CardForm from "./pages/CardForm.pages"
+import FoodMenu from "./features/restaurant/components/FoodMenu"
+import Login from "./features/auth/components/Login"
+import Register from "./features/auth/components/Register"
+import FallBack from "./components/FallBack"
+import authenticated from "./middleware/requireUser"
+import userRequired from "./middleware/userRequired"
+
+const route: RouteObject[] = [{
+    ErrorBoundary:FallBack,
+    children: [
+      {
+        Component: AppLayout,
+        children: [
+          {
+            middleware:[]
+            children: [
+              {
+                path: "login",
+                Component: Login,
+              },
+              {
+                path: "register",
+                Component: Register,
+              },
+            ],
+          },
+        ],
+      },
+
+      //error
+      {
+        path: "forebidden",
+        Component: ForeBidden,
+      },
+
+      {
+        middleware:[userRequired]
+        children: [
+          {
+            path: "onboard",
+            Component: OnBoard,
+          },
+          {
+            path: "email/verify/:id/:token",
+            Component: EmailVerify,
+          },
+        ],
+      },
+      {
+        path: "dashboard/",
+        middleware: [requireUser],
+        children: [
+          {
+            path: "",
+            Component: Layout,
+          },
+          {
+            path: "create",
+            Component: Create,
+          },
+        ],
+      },
+      {
+        path: "restaurant/",
+        middleware: [requireUser],
+        children: [
+          {
+            path: "register/",
+            loader: () => {
+              if (!hasPermission(["restaurnat.create"])) {
+                throw redirect("/forbidden")
+              }
+            },
+            children: [
+              {
+                index: true,
+                Component: RegisterRestaurant,
+              },
+            ],
+          },
+          {
+            path: "dashboard",
+            Component: Layout,
+
+          },
+          {
+            Component: CardForm,
+            loader: async () => {
+              if (localStorage.getItem("context") === "res") {
+                if (!(await fetchRestaurant()))
+                  throw redirect("/restaurant not found")
+              } else throw redirect("/contextproblem")
+              console.log(useRestaurantStore.getState().restaurant)
+              console.log(hasContextPermission(["restaurant.modify"]))
+              if (!hasContextPermission(["restaurant.modify"]))
+                throw redirect("/forebidden")
+            },
+
+          },
+        ],
+      },
+    ],
+  }]
+
+export default route

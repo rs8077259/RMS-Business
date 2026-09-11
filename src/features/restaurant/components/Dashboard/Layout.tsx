@@ -1,32 +1,37 @@
 import {SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
-import { AppSidebar } from "@/components/SideBar"
-import { NavBar } from "@/components/NavBar"
-import { Outlet, useNavigate } from "react-router"
-import fetchRestaurant from "@/middleware/fetchrestaurant"
+import { AppSidebar } from "@/components/dashboard/SideBar"
+import { NavBar } from "@/features/restaurant/components/Dashboard/NavBar"
+import { Outlet, useNavigate, useParams } from "react-router"
+import fetchRestaurant from "@/utils/fetchrestaurant"
 import { useEffect } from "react"
 import { useRestaurantStore } from "@/store/restaurantStore"
 import { useUserStore } from "@/store/userStore"
 import Sidebarcontent from "./Sidebarcontent"
+import { useBusinessStore } from "@/store/businessStore"
 
 export default function Layout() {
-  const restaurant  = useRestaurantStore(state=>state.restaurant)
+  const restaurant = useRestaurantStore(state => state.restaurant)
+  const business = useBusinessStore(state=>state.business)
+  const params = useParams()
   const navigate = useNavigate()
-  const {user}=useUserStore.getState()
+  const { user } = useUserStore.getState()
   useEffect(function () {
-    let res_id:string|null|undefined
-    if (localStorage.getItem('contex_id')) {
-      res_id = localStorage.getItem('contex_id')
+    let res_id: string | null | undefined
+
+    if (params.id) {
+      res_id = params.id
     }
     else {
-      res_id=user?.restaurants ? user.restaurants[0].id : null
+      const rest = (business?.restaurants?.[0])
+      res_id = rest?.id
+      throw navigate(`/dashboard/restaurant/${res_id}`)
     }
-
-    if (res_id)
-      fetchRestaurant(res_id);
+    if (res_id){
+      fetchRestaurant(res_id, true);
+    }
     else
-      navigate('/onboard');
-  },[user,navigate,fetchRestaurant])
-  console.log(restaurant?.permissions)
+      throw navigate('/onboard');
+  },[user,navigate,fetchRestaurant,params])
 
   return (
     <SidebarProvider>
@@ -34,10 +39,10 @@ export default function Layout() {
         <Sidebarcontent permissions={restaurant?.permissions} />
       </AppSidebar>
       <SidebarInset className="h-10 w-10">
-        <NavBar restaurantName={restaurant?.name}>
-          <SidebarTrigger />
+        <NavBar restaurantName={`${restaurant?.name}`} restaurantAvtar={(restaurant?.trademark?.trademark)}>
+          <SidebarTrigger className="p-0"/>
         </NavBar>
-        <div className="min-h-[calc(100vh-5ch)] w-full m-0 overflow-scroll">
+        <div className="min-h-[calc(100vh-7ch)] w-full m-0 overflow-scroll">
          <Outlet/>
         </div>
       </SidebarInset>

@@ -1,16 +1,6 @@
 import { create } from "zustand"
+import type { RestaurantType } from "@/types/restaurant"
 
-export type RestaurantType = {
-  id: string,
-  name?: string | null,
-  email?: string | null,
-  phno?: string | null,
-  trademark?: string | null,
-  address_id?: string | null,
-  licence_id?: string | null,
-  franchise_id?:string|null,
-  permissions:string[]
-}
 type RestaurantStore = {
   restaurant: null | RestaurantType,
   setRestaurant :(newResturant:RestaurantType|null)=>void,

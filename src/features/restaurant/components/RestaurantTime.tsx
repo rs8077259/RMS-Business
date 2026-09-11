@@ -7,11 +7,11 @@ import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, Tabl
 import { Toggle } from "@/components/ui/toggle";
 import { Plus } from "lucide-react";
 import { useState } from "react";
-import Loader from "@/components/Loader";
+import Loader from "@/components/loader-ui/Loader";
 import laravelAuthApi from "@/lib/authApi";
 import { toast } from "sonner";
 import type { AxiosError } from "axios";
-import { useNavigate} from "react-router";
+import { useNavigate, useParams} from "react-router";
 
 type Timing = {
   'open': string,
@@ -31,6 +31,7 @@ type WeekTime = {
 
 
 export default function RestaurantTiming() {
+  const params = useParams<{ id: string }>()
 
   const [weekTime, setWeekTime] = useState<WeekTime>({
     'mo': { 'open': '', 'close': '' },
@@ -58,13 +59,13 @@ export default function RestaurantTiming() {
   }
   function send() {
     setSubmitting(true)
-    const url = `restaurant/${localStorage.getItem('context_id')}/timing`
+    const url = `restaurant/${params.id}/timing`
     laravelAuthApi.post(url, weekTime).then(
       response => {
         if (response.status === 200) {
           setSubmitting(false)
           toast('successfully updated your restarant timing')
-          navigate('/restaurant/dashboard')
+          navigate(`/dashboard/restaurant/${params.id}/`)
         }
       }
     ).catch(
@@ -77,10 +78,10 @@ export default function RestaurantTiming() {
   }
 
   return (
-    <Card className="flex-0.5 sm:min-w-full md:max-w-[600px] lg:max-w-[800px] m-20 ">
+    <Card className="flex-0.5 sm:min-w-full sm:m-3 m-20 bg-background ring-0 ">
 
       <CardHeader>
-        <CardTitle>Set Your Restaurant Timing</CardTitle>
+        <CardTitle className="font-bold text-3xl">Restaurant Timing</CardTitle>
       </CardHeader>
       <CardContent>
         <Table>
@@ -171,6 +172,7 @@ export default function RestaurantTiming() {
                     for (day of days) {
                       nwd[day]= { open: opentime, close: closetime }
                     }
+                    setDialogopen(false)
                     return ({ ...prev, ...nwd})
                   })
 

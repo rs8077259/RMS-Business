@@ -6,27 +6,10 @@ export type BusinessType = {
   name?: string | null,
   trademark?: {trademark:string|null}|null,
 }
-
-interface User {
-  id: string;
-  name: string;
-  email: string;
-  phno: string;
-  phno_verified_at: null | string,
-  email_verified_at: null | string,
-  employee_id: null | number,
-  created_at: string,
-  updated_at: string,
-  roles: string[],
-  permissions: string[],
-  restaurants: BusinessType[] | null,
-  trademarks:BusinessType[]|null
-
-}
-
+import type { user } from "@/types/user";
 interface UserStore {
-  user: User | null;
-  setUser: (newUser: User | null) => void;
+  user: user | null;
+  setUser: (newUser: user | null) => void;
 }
 
 export const useUserStore = create<UserStore>((set) => ({
