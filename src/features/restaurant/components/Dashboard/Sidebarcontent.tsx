@@ -58,16 +58,15 @@ export default function Sidebarcontent({ permissions }: { permissions: string[] 
     <SidebarContent>
       {
         sidebarLink.map(group => {
-          const link = group.children?.map(linkobj => {
-            console.log(linkobj.permission)
+          let link = group.children?.map(linkobj => {
             if (has_permission(permissions, ...linkobj.permission)) {
-              console.log(linkobj.permission)
               return <SidebarMenuItem key={linkobj.name}><SidebarMenuButton asChild isActive={location.pathname===linkobj.link}><NavLink to={linkobj.link!} >{linkobj.name}</NavLink></SidebarMenuButton></SidebarMenuItem>
             }
 
             return
           })
-          if (link) {
+          link = link.filter(l => l !== undefined)
+          if (link.length!==0) {
             return (
               <SidebarGroup key={group.heading}>
                 <SidebarGroupLabel>{group.heading}</SidebarGroupLabel>
@@ -79,21 +78,7 @@ export default function Sidebarcontent({ permissions }: { permissions: string[] 
           }
         })
       }
-      <SidebarGroup>
-        <SidebarGroupLabel>Admin</SidebarGroupLabel>
-        <SidebarMenu className="ml-2 mr-1">
-          {has_permission(permissions, 'user.view') && <SidebarMenuItem><SidebarMenuButton asChild><NavLink to={`/dashboard/restaurant/${params.id}/users`} className={({isActive})=>isActive?'bg-gray-300':''}>User</NavLink></SidebarMenuButton></SidebarMenuItem>}
-          {has_permission(permissions, 'restaurant.view') && <SidebarMenuItem><SidebarMenuButton>Restaurant settings</SidebarMenuButton></SidebarMenuItem>}
-        </SidebarMenu>
-      </SidebarGroup>
-      <SidebarGroup>
-        <SidebarGroupLabel>Manage Restaurant</SidebarGroupLabel>
 
-        <SidebarMenu className="ml-2">
-          {has_permission(permissions, 'menu.view') && <SidebarMenuItem><SidebarMenuButton asChild isActive={location.pathname===`/dashboard/restaurant/${params.id}/menu`}><NavLink to={`/dashboard/restaurant/${params.id}/menu`} >Menu</NavLink></SidebarMenuButton></SidebarMenuItem>}
-          {has_permission(permissions, 'order.process') && <SidebarMenuItem><SidebarMenuButton>Orders</SidebarMenuButton></SidebarMenuItem>}
-        </SidebarMenu>
-      </SidebarGroup>
     </SidebarContent>
   )
 }

@@ -25,6 +25,7 @@
     "@reui": "https://reui.io/r/{style}/{name}.json",
     "@shadcn-space": "https://shadcnspace.com/r/{name}.json",
     "@shadcnblocks": "https://shadcnblocks.com/r/{name}.json",
-    "@diceui": "https://diceui.com/r/{style}/{name}.json"
+    "@diceui": "https://diceui.com/r/{style}/{name}.json",
+    "@shadcn-dashboard": "https://shadcndashboard.dev/r/{name}.json"
   }
 }

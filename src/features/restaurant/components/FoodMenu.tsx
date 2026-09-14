@@ -252,7 +252,7 @@ export default function FoodMenu() {
                     >
                       <div className="mt-5 flex w-full items-center justify-center">
                         {
-                          value.images?
+                          value.images?.length?
                           <Carousel className="md:w-90">
 
                             <CarouselContent>

@@ -2,10 +2,11 @@ import { Button } from "@/components/ui/button"
 import { Item, ItemHeader } from "@/components/ui/item"
 import laravelAuthApi from "@/lib/authApi"
 import { useEffect, useState } from "react"
-import { useParams } from "react-router"
+import { useNavigate, useParams } from "react-router"
 
 export default function EmployeeRequest() {
   const params = useParams<{ id: string; token: string }>()
+  const navigate = useNavigate()
   const [restaurant, setrestaurant] = useState<{
     name?: string,
     trademark?: string,
@@ -21,7 +22,7 @@ export default function EmployeeRequest() {
   function send(choice: boolean) {
     laravelAuthApi.post(`/employee/${params.id}/${params.token}`, {
       accept: choice,
-    })
+    }).then(()=>{navigate(`/dashboard/restaurant/${params.id}`)})
   }
   return (
     <div className="flex h-screen w-full items-center justify-center">
