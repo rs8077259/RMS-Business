@@ -1,13 +1,15 @@
-import {SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
-import { AppSidebar } from "@/components/dashboard/SideBar"
+import { SidebarProvider } from "@/components/ui/sidebar"
 import { NavBar } from "@/features/restaurant/components/Dashboard/NavBar"
 import { Outlet, useNavigate, useParams } from "react-router"
 import fetchRestaurant from "@/utils/fetchrestaurant"
 import { useEffect } from "react"
 import { useRestaurantStore } from "@/store/restaurantStore"
 import { useUserStore } from "@/store/userStore"
-import Sidebarcontent from "./Sidebarcontent"
 import { useBusinessStore } from "@/store/businessStore"
+import { AppSidebar } from "@/components/shadcn-dashboard/blocks/sidebar/sidebar-06/app-sidebar"
+import type { NavItem } from "@/components/shadcn-dashboard/blocks/sidebar/sidebar-06/nav-main"
+import { CircleUserRound, ClipboardList, PieChart, Pizza, ShoppingCart } from "lucide-react"
+import { MoneyWavyIcon } from "@phosphor-icons/react/dist/ssr"
 
 export default function Layout() {
   const restaurant = useRestaurantStore(state => state.restaurant)
@@ -15,6 +17,7 @@ export default function Layout() {
   const params = useParams()
   const navigate = useNavigate()
   const { user } = useUserStore.getState()
+
   useEffect(function () {
     let res_id: string | null | undefined
 
@@ -27,25 +30,43 @@ export default function Layout() {
       throw navigate(`/dashboard/restaurant/${res_id}`)
     }
     if (res_id){
-      fetchRestaurant(res_id, true);
+      fetchRestaurant(res_id, false);
     }
     else
       throw navigate('/onboard');
-  },[user,navigate,fetchRestaurant,params])
+  }, [user, navigate, params,business?.restaurants])
+  const navData: NavItem[]|null = restaurant&&[
+    // Dashboards Section
+    { label: "Dashboards", isSection: true },
+    { title: "Analytics", icon: PieChart, href: "/" },
+    { title: "CRM Dashboard", icon: ClipboardList, href: "#" },
+
+    // Pages Section
+    { label: "Admin", isSection: true },
+    { title: "Staff", icon: CircleUserRound, href:`/dashboard/restaurant/${restaurant?.id}/users`},
+
+    // Apps Section
+    { label: "Restaurant", isSection: true },
+    { title: "Menu", icon: Pizza, href: `/dashboard/restaurant/${restaurant?.id}/menu` },
+    {title:"orders",icon:ShoppingCart,href:"#"},
+    { title: "Refunds", icon: MoneyWavyIcon, href: "#" },
+
+  ];
+
+
 
   return (
-    <SidebarProvider>
-      <AppSidebar>
-        <Sidebarcontent permissions={restaurant?.permissions} />
-      </AppSidebar>
-      <SidebarInset className="h-10 w-10">
-        <NavBar restaurantName={`${restaurant?.name}`} restaurantAvtar={(restaurant?.trademark?.trademark)}>
-          <SidebarTrigger className="p-0"/>
-        </NavBar>
-        <div className="min-h-[calc(100vh-7ch)] w-full m-0 overflow-scroll">
-         <Outlet/>
-        </div>
-      </SidebarInset>
+    <SidebarProvider className="p-4 bg-muted" style={{ "--sidebar-width": "275px" } as React.CSSProperties}>
+      <AppSidebar navData={navData||undefined} />
+      {/* ---------------- Main ---------------- */}
+      <div className="flex flex-1 flex-col gap-4">
+        <header className="flex h-14 shrink-0 items-center gap-2 bg-background px-4">
+          <NavBar restaurantName={restaurant?.name} restaurantAvtar={restaurant?.trademark?.trademark}/>
+        </header>
+        <main className="flex-1 bg-background" >
+          <Outlet/>
+        </main>
+      </div>
     </SidebarProvider>
-  )
+  );
 }

@@ -81,7 +81,7 @@ export default function RestaurantTiming() {
     <Card className="flex-0.5 sm:min-w-full sm:m-3 m-20 bg-background ring-0 ">
 
       <CardHeader>
-        <CardTitle className="font-bold text-3xl">Restaurant Timing</CardTitle>
+        <CardTitle className="font-bold text-xl">Restaurant Timing</CardTitle>
       </CardHeader>
       <CardContent>
         <Table>

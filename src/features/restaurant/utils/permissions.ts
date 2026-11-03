@@ -1,0 +1,16 @@
+export const permissionsToGen = {
+  'user.view': 'see the employees & data',
+  'user.add':'add new employee',
+  'user.delete':'remove employees',
+  'user.modify':'modify employees account',
+  'user.password.change':'change employees password',
+  'restaurant.view': 'work in restaurant',
+  'restaurant.modify':'change restaurant credential',
+  'restaurant.delete':'delete restaurant',
+  'order.process':'process the incoming orders',
+  'menu.view':'view the food listing',
+  'menu.create':'create new food',
+  'menu.update':'modify the listed menu',
+  'menu.delete':'delete the listed food',
+  'menu.publish':'list and unlist food on portal',
+}

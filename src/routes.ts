@@ -5,18 +5,23 @@ import Register from "./features/auth/components/Register"
 import AppLayout from "./pages/Layout"
 import EmailVerify from "./pages/EmailVerify"
 import Layout from "./features/restaurant/components/Dashboard/Layout"
-import RegisterRestaurantAddress from "./features/restaurant/components/RegisterRestaurantAddress"
-import RestaurantLicenseForm from "./features/restaurant/components/RestaurantLicenseForm"
-import RestaurantTiming from "./features/restaurant/components/RestaurantTime"
-import RegisterRestaurant from "./features/restaurant/components/RegisterRestaurant"
+import RegisterRestaurantAddress from "./features/restaurant/pages/RegisterRestaurantAddress"
+import RestaurantLicenseForm from "./features/restaurant/pages/RestaurantLicenseForm"
+import RestaurantTiming from "./features/restaurant/pages/RestaurantTime"
+import RegisterRestaurant from "./features/restaurant/pages/RegisterRestaurant"
 import hasPermission, { hasContextPermission } from "./utils/hasPermission"
 import fetchRestaurant from "./utils/fetchrestaurant"
-import Employees from "./features/restaurant/components/Employees"
+import Employees from "./features/restaurant/pages/Employees"
 import FoodMenu from "./features/restaurant/components/FoodMenu"
 import OnBoard from "./pages/Onboard.page"
 import { fetchBusiness } from "./utils/fetchBusiness"
 import TestPayment from "./pages/TestPayment"
 import EmployeeRequest from "./features/employee/pages/EmployeeRequest"
+import Page from "./features/restauran/test"
+import subscribe from "./utils/subscribePushnotification"
+import DashboardIndexPage from "./pages/DashboardIndex"
+import AuthLayout from "./features/auth/pages/Layout"
+import { redirect } from "react-router"
 
 const route: RouteObject[] = [
   {
@@ -28,6 +33,10 @@ const route: RouteObject[] = [
           const { default: Component } = await import("./pages/Home")
           return{Component}
         }
+      },
+      {
+        path: 'test',
+        Component:Page
     },
       {
         path: "onboard",
@@ -40,7 +49,7 @@ const route: RouteObject[] = [
 
       {
         // unauthenticated user routes
-        Component: AppLayout,
+        Component: AuthLayout,
         middleware: [userRequired(false, "/dashboard/restaurant")],
         children: [
           {
@@ -124,6 +133,7 @@ const route: RouteObject[] = [
           {
             //dashboard
             path: "dashboard",
+            loader: subscribe,
             children: [
               {
                 path: "restaurant",
@@ -136,6 +146,15 @@ const route: RouteObject[] = [
                     path: ":id",
                     children: [
                       {
+                        index: true,
+                        Component:DashboardIndexPage,
+                    },
+                      {
+                        middleware: [() => {
+                          if(!hasContextPermission(['user.view'])){
+                            throw redirect("../")
+                          }
+                        }],
                         path: "users",
                         Component: Employees,
                       },

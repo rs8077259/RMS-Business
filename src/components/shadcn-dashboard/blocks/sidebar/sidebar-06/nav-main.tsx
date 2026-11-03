@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { ChevronRight, LucideIcon } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   Collapsible,
@@ -18,6 +19,7 @@ import {
   SidebarMenuSubItem,
   SidebarMenuSubButton,
 } from "@/components/ui/sidebar";
+import { NavLink } from "react-router";
 
 export type NavItem = {
   label?: string;
@@ -26,6 +28,7 @@ export type NavItem = {
   icon?: LucideIcon;
   href?: string;
   children?: NavItem[];
+  permission?: string[];
 };
 
 export function NavMain({ items }: { items: NavItem[] }) {
@@ -94,28 +97,27 @@ function NavMainItem({
             <SidebarMenuItem>
               <CollapsibleTrigger
                 className="w-full"
-                render={
-                  <SidebarMenuButton
-                    id={`nav-main-trigger-${item.title.toLowerCase().replace(/\s+/g, '-')}`}
-                    tooltip={item.title}
-                    isActive={isParentActive}
-                    onClick={() => setActiveParent(item.title!)}
+              >
+                <SidebarMenuButton
+                  id={`nav-main-trigger-${item.title.toLowerCase().replace(/\s+/g, '-')}`}
+                  tooltip={item.title}
+                  isActive={isParentActive}
+                  onClick={() => setActiveParent(item.title!)}
+                  className={cn(
+                    "text-sm font-medium px-3 py-2 h-9 transition-colors cursor-pointer hover:bg-primary/5",
+                    isParentActive ? "bg-primary! text-primary-foreground!" : ""
+                  )}
+                >
+                  {item.icon && <item.icon size={16} />}
+                  <span>{item.title}</span>
+                  <ChevronRight
                     className={cn(
-                      "text-sm font-medium px-3 py-2 h-9 transition-colors cursor-pointer hover:bg-primary/5",
-                      isParentActive ? "bg-primary! text-primary-foreground!" : ""
+                      "ml-auto transition-transform duration-200",
+                      isOpen && "rotate-90"
                     )}
-                  >
-                    {item.icon && <item.icon size={16} />}
-                    <span>{item.title}</span>
-                    <ChevronRight
-                      className={cn(
-                        "ml-auto transition-transform duration-200",
-                        isOpen && "rotate-90"
-                      )}
-                    />
-                  </SidebarMenuButton>
-                }
-              />
+                  />
+                </SidebarMenuButton>
+                </CollapsibleTrigger>
               <CollapsibleContent>
                 <SidebarMenuSub className="me-0 pe-0">
                   {item.children!.map((child, index) => (
@@ -148,6 +150,7 @@ function NavMainItem({
               id={`nav-main-button-${item.title.toLowerCase().replace(/\s+/g, '-')}`}
               tooltip={item.title}
               isActive={isParentActive}
+              asChild
               onClick={() => {
                 setActiveParent(item.title!);
                 setActiveChild(null);
@@ -156,11 +159,14 @@ function NavMainItem({
                 "text-sm font-medium px-3 py-2 h-9 transition-colors cursor-pointer hover:bg-primary/5",
                 isParentActive ? "bg-primary! text-primary-foreground!" : ""
               )}
-              render={<a href={item.href} />}
+
             >
+              <NavLink to={item.href!}>
               {item.icon && <item.icon />}
-              {item.title}
-            </SidebarMenuButton>
+                {item.title}
+              </NavLink>
+
+              </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarGroup>
@@ -194,22 +200,21 @@ function NavMainSubItem({
         <Collapsible open={isOpen} onOpenChange={setIsOpen}>
           <CollapsibleTrigger
             className="w-full"
-            render={
-              <SidebarMenuSubButton 
-                id={`nav-sub-trigger-${item.title.toLowerCase().replace(/\s+/g, '-')}`}
-                className="text-sm font-medium px-3 py-2 h-9 hover:bg-primary/5"
-              >
-                {item.icon && <item.icon />}
-                <span>{item.title}</span>
-                <ChevronRight
-                  className={cn(
-                    "ml-auto transition-transform duration-200",
-                    isOpen && "rotate-90"
-                  )}
-                />
-              </SidebarMenuSubButton>
-            }
-          />
+          >
+            <SidebarMenuSubButton
+              id={`nav-sub-trigger-${item.title.toLowerCase().replace(/\s+/g, '-')}`}
+              className="text-sm font-medium px-3 py-2 h-9 hover:bg-primary/5"
+            >
+              {item.icon && <item.icon />}
+              <span>{item.title}</span>
+              <ChevronRight
+                className={cn(
+                  "ml-auto transition-transform duration-200",
+                  isOpen && "rotate-90"
+                )}
+              />
+            </SidebarMenuSubButton>
+          </CollapsibleTrigger>
           <CollapsibleContent>
             <SidebarMenuSub className="me-0 pe-0">
               {item.children!.map((child, index) => (
@@ -244,8 +249,9 @@ function NavMainSubItem({
             setActiveParent(parentTitle || "");
             setActiveChild(item.title!);
           }}
-          render={<a href={item.href}>{item.title}</a>}
-        />
+        >
+          <NavLink to={item.href!}>{item.title||item.label}</NavLink>
+        </SidebarMenuSubButton>
       </SidebarMenuSubItem>
     );
   }

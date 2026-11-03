@@ -22,7 +22,7 @@ import OSMComponent, {
 } from "@/components/map/Leaflet"
 
 import { useEffect, useState } from "react"
-import { useNavigate, useParams } from "react-router"
+import { useNavigate, useOutletContext, useParams } from "react-router"
 import laravelApi from "@/lib/api"
 import {
   Combobox,
@@ -41,6 +41,7 @@ import { FormIcon, LocateFixedIcon, MapIcon } from "lucide-react"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { fetch_location_ditail } from "@/utils/fetchLocation"
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog"
+import type { AppLayoutContext } from "../types/type"
 export default function RegisterRestaurantAddress() {
   const params = useParams<{ id: string }>()
   const [markerPostion, setMarkerPosition] = useState<latlong | null>(null)
@@ -74,6 +75,8 @@ export default function RegisterRestaurantAddress() {
     },
   })
   const [alertOpen, setAlertOpen] = useState(false);
+  const {setCurrentStep } = useOutletContext<AppLayoutContext>();
+
   useEffect(function () {
     fetch_location_ditail(markerPostion).then((detail: location_detail) => {
       if (markerPostion) {
@@ -145,6 +148,7 @@ export default function RegisterRestaurantAddress() {
           description: "succesfully added your location to our server",
         })
         if (params.id) await fetchRestaurant(params.id, true)
+        setCurrentStep(3)
         navigate(`../license`)
       }
     } catch (error) {
@@ -162,7 +166,7 @@ export default function RegisterRestaurantAddress() {
   }
 
   return (
-    <Card className="m-auto max-w-150 bg-background ring-0">
+    <Card className="sm:w-[85%] md:min-w-[350px] max-h-[800px] m-auto my-7 p-2 md:max-w-[500px] dark:bg-background ring-0">
 
       <Button
         className="fixed top-10 right-0 h-10 w-10"
@@ -178,7 +182,7 @@ export default function RegisterRestaurantAddress() {
         <LocateFixedIcon size={10} />
       </Button>
       <CardHeader className="text-center">
-        <CardTitle className="text-3xl font-bold">Mark Your Location Online</CardTitle>
+        <CardTitle className="text-xl font-bold">Register Address</CardTitle>
       </CardHeader>
       <CardContent>
         <AlertDialog open={alertOpen} onOpenChange={setAlertOpen}>
@@ -218,7 +222,8 @@ export default function RegisterRestaurantAddress() {
                   <FieldLabel htmlFor="input-field-building">House</FieldLabel>
                   <Input
                     id="input-field-building"
-                    placeholder="house"
+                  placeholder="house"
+                  autoComplete="off"
                     type="text"
                     {...register("building", {
                       required: "building information can't be empty",
@@ -233,7 +238,8 @@ export default function RegisterRestaurantAddress() {
                   <FieldLabel htmlFor="input-field-locality">
                     Localty/Village
                   </FieldLabel>
-                  <Input
+                <Input
+                  autoComplete="off"
                     id="input-field-locality"
                     placeholder="village or locality name"
                     type="text"
@@ -248,7 +254,8 @@ export default function RegisterRestaurantAddress() {
                 <Field>
                   <FieldLabel htmlFor="input-field-suburb">Suburb</FieldLabel>
                   <Input
-                    id="input-field-"
+                  id="input-field-"
+                  autoComplete="off"
                     placeholder="suburb"
                     type="text"
                     {...register("suburb")}
@@ -257,7 +264,8 @@ export default function RegisterRestaurantAddress() {
                 </Field>
                 <Field>
                   <FieldLabel htmlFor="input-field-city">City</FieldLabel>
-                  <Input
+                <Input
+                  autoComplete="off"
                     id="input-field-city"
                     placeholder="city"
                     type="city"
@@ -281,6 +289,17 @@ export default function RegisterRestaurantAddress() {
                       },
                       maxLength: 6,
                     })}
+                    autoComplete="off"
+                    onKeyDown={(e) => {
+                        if (
+                          !/[0-9]/.test(e.key) &&
+                          !["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab"].includes(
+                            e.key
+                          )
+                        ) {
+                          e.preventDefault();
+                        }
+                      }}
                   />
                   <FieldDescription>
                     {errors.postcode?.message}

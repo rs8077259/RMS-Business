@@ -33,16 +33,16 @@ function BrandSlider({ brandList }: { brandList: BrandList[] }) {
               <div className="py-4">
                 <Marquee pauseOnHover className="[--duration:20s] p-0">
                   {brandList.map((brand, index) => (
-                    <div key={index} className="flex flex-row justify-start gap-0">
+                    <div key={index} className="flex flex-row gap-1 mr-8 items-center ">
                       <img
                         src={brand.image}
                         alt={brand.name}
-                        className="w-fit h-8 mr-6 lg:mr-20 dark:hidden"
+                        className="w-fit h-8 dark:hidden"
                       />
                       <img
                         src={brand.lightimg}
                         alt={brand.name}
-                        className="hidden dark:block w-fit h-8 mr-12 lg:mr-20"
+                        className="hidden dark:block w-fit h-8 "
                       />{brand.name}
                     </div>
                   ))}

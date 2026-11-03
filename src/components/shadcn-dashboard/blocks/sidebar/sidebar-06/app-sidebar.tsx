@@ -2,14 +2,18 @@
 
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuItem } from "@/components/ui/sidebar";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { NavItem, NavMain } from "@/components/shadcn-dashboard/blocks/sidebar/sidebar-06/nav-main";
-import { SidebarFooterComp } from "@/components/shadcn-dashboard/blocks/sidebar/sidebar-06/sidebar-footer";
-import { AlignStartVertical, PieChart, CircleUserRound, ClipboardList, Notebook, NotepadText, Table, Languages, Ticket } from "lucide-react";
+import type{ NavItem } from "@/components/shadcn-dashboard/blocks/sidebar/sidebar-06/nav-main";
+import { NavMain } from "@/components/shadcn-dashboard/blocks/sidebar/sidebar-06/nav-main";
+//import { PieChart, CircleUserRound, ClipboardList, Notebook, Table, Ticket } from "lucide-react";
+import type { ReactNode } from "react";
+import logo from "@/assets/logo.png"
+import { Field, FieldDescription } from "@/components/ui/field";
 
-export const navData: NavItem[] = [
+/*
+const navDat: NavItem[] = [
   // Dashboards Section
   { label: "Dashboards", isSection: true },
-  { title: "Analytics", icon: PieChart, href: "#" },
+  { title: "Analytics", icon: PieChart, href: "/" },
   { title: "CRM Dashboard", icon: ClipboardList, href: "#" },
 
   // Pages Section
@@ -22,45 +26,11 @@ export const navData: NavItem[] = [
   { label: "Apps", isSection: true },
   { title: "Notes", icon: Notebook, href: "#" },
   { title: "Tickets", icon: Ticket, href: "#" },
-  {
-    title: "Blogs",
-    icon: Languages,
-    children: [
-      { title: "Blog Post", href: "#" },
-      { title: "Blog Detail", href: "#" },
-      { title: "Blog Edit", href: "#" },
-      { title: "Blog Create", href: "#" },
-      { title: "Manage Blogs", href: "#" },
-    ],
-  },
 
-  // Form Elements Section
-  { label: "Form Elements", isSection: true },
-  {
-    title: "Shadcn Forms",
-    icon: NotepadText,
-    children: [
-      { title: "Button", href: "#" },
-      { title: "Input", href: "#" },
-      { title: "Select", href: "#" },
-      { title: "Checkbox", href: "#" },
-      { title: "Radio", href: "#" },
-    ],
-  },
-  {
-    title: "Form layouts",
-    icon: AlignStartVertical,
-    children: [
-      { title: "Forms Horizontal", href: "#" },
-      { title: "Forms Vertical", href: "#" },
-      { title: "Forms Validation", href: "#" },
-      { title: "Forms Examples", href: "#" },
-      { title: "Forms Wizard", href: "#" },
-    ],
-  },
 ];
+*/
+export function AppSidebar({ navData, footer }: { navData?: NavItem[], footer?: ReactNode }) {
 
-export function AppSidebar() {
   return (
     <Sidebar variant="floating" className="p-4 pr-0 h-full **:data-[slot=sidebar-inner]:shadow-none **:data-[slot=sidebar-inner]:border-none **:data-[slot=sidebar-inner]:h-full **:data-[slot=sidebar-inner]:bg-background">
       <div className="flex flex-col gap-4 h-full overflow-hidden">
@@ -68,21 +38,10 @@ export function AppSidebar() {
         <SidebarHeader className="p-4 pb-0">
           <SidebarMenu>
             <SidebarMenuItem>
-              <a href="#" className="w-full h-full">
-                <img
-                  src="https://images.shadcnspace.com/assets/shadcn-dashboard/logo/fulldark-logo.svg"
-                  alt="fulldark-logo"
-                  width={100}
-                  height={32}
-                  className="block dark:hidden"
-                />
-                <img
-                  src="https://images.shadcnspace.com/assets/shadcn-dashboard/logo/fullwhite-logo.svg"
-                  alt="fulldark-logo"
-                  width={100}
-                  height={32}
-                  className="hidden dark:block"
-                />
+              <a href="#" className="w-full h-full flex flex-row justify-around items-center gap-4">
+
+                <img src={logo} alt="rms logo" className="w-9 h-9 rounded-sm"/><Field className="gap-0"><span className="font-bold text-[16px]">RMS Business</span> <FieldDescription className="m-0 p-0 text-[12px]">you're online busiess partner</FieldDescription></Field>
+
               </a>
             </SidebarMenuItem>
           </SidebarMenu>
@@ -92,14 +51,15 @@ export function AppSidebar() {
         <SidebarContent className="overflow-hidden flex-1">
           <ScrollArea className="h-full">
             <div className="px-4">
-              <NavMain items={navData} />
+              {navData&&<NavMain items={navData} />}
             </div>
           </ScrollArea>
         </SidebarContent>
 
         {/* ---------------- Footer ---------------- */}
         <SidebarFooter className="px-0">
-          <SidebarFooterComp />
+          {footer}
+
         </SidebarFooter>
       </div>
     </Sidebar>

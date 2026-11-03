@@ -37,7 +37,6 @@ export default function UploadFoodImages({food,setFoodList }:{ food: Food,setFoo
       <PopoverTrigger asChild>
         <Button
           className="absolute right-6 bottom-3 h-10 w-10 rounded-full"
-          variant={"secondary"}
         >
           <PlusIcon />
         </Button>

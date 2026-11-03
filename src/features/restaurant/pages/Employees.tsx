@@ -20,13 +20,13 @@ import {
 } from "@/components/kibo-ui/tags"
 import { useEffect, useState } from "react"
 import { useRestaurantStore } from "@/store/restaurantStore"
-import { Check, Plus } from "lucide-react"
+import { Check, Hourglass, Plus, Users } from "lucide-react"
 import { cn } from "cn"
 import * as z from "zod"
 import laravelAuthApi from "@/lib/authApi"
 import { useParams } from "react-router"
 import { Spinner } from "@/components/ui/spinner"
-import Page from "./Dashboard/Page"
+import Page from "../components/Dashboard/Page"
 import {
   Card,
   CardAction,
@@ -34,12 +34,17 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { Table, TableHead, TableHeader } from "@/components/ui/table"
+import { permissionsToGen } from "../utils/permissions"
+import EmployeeTable from "../components/EmployeeTable"
+import { toast } from "sonner"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import PendingEmployeeTable from "../components/PendingEmployeeTable"
+import { zodResolver } from "@hookform/resolvers/zod";
 
 export default function Employees() {
   const params = useParams<{ id: string }>()
   const zodvalidation = z.object({
-    email: z.email("email required"),
+    email: z.email("Email Required"),
     permissions: z.array(z.string(), "permission can't be empty").min(1),
   })
   const [selected, setSelected] = useState<string[]>(["restaurant.view"])
@@ -55,10 +60,13 @@ export default function Employees() {
       email: undefined,
       permissions: [],
     },
+    resolver:zodResolver(zodvalidation)
   })
 
   useEffect(() => {
+
     setValue("permissions", selected)
+
   }, [])
   useEffect(() => {
     setValue("permissions", selected)
@@ -110,6 +118,11 @@ export default function Employees() {
                         setSubmitting(true)
                         laravelAuthApi
                           .post(`restaurant/${params.id}/employee`, data)
+                          .then(res => {
+                            if (res.status === 200) {
+                              toast.success('Successfully created a request to add user')
+                            }
+                          })
                           .finally(() => setSubmitting(false))
                       }
                     )}
@@ -120,6 +133,7 @@ export default function Employees() {
                         email of user:
                       </FieldLabel>
                       <Input
+                        autoComplete="off"
                         id="input-field-name"
                         placeholder="example@rms.business"
                         type="text"
@@ -146,7 +160,7 @@ export default function Employees() {
                                 key={tag}
                                 onRemove={() => remove(tag!)}
                               >
-                                {tag}
+                                {tag && tag in permissionsToGen ? permissionsToGen[tag as keyof typeof permissionsToGen]: tag}
                               </TagsValue>
                             )
                           })}
@@ -157,6 +171,7 @@ export default function Employees() {
                             <TagsGroup heading="Permissions">
                               {restaurant?.permissions.map((v) => {
                                 return (
+
                                   <TagsItem
                                     key={v}
                                     value={v}
@@ -170,7 +185,7 @@ export default function Employees() {
                                           : "opacity-0"
                                       )}
                                     />
-                                    {v}
+                                    {v && v in permissionsToGen ? permissionsToGen[v as keyof typeof permissionsToGen]:v}
                                   </TagsItem>
                                 )
                               })}
@@ -191,16 +206,25 @@ export default function Employees() {
             </CardAction>
           </CardHeader>
           <CardContent className="flex-1">
-            <Table>
-              <TableHeader>
-                <TableHead>
-                  name
-                </TableHead>
-                <TableHead>
-                  role
-                </TableHead>
-              </TableHeader>
-            </Table>
+            <Tabs defaultValue='employees'>
+              <TabsList>
+                <TabsTrigger value="employees">
+                  <Users />
+                  Employees
+                </TabsTrigger>
+                <TabsTrigger value="pending">
+                  <Hourglass />
+                  Pending Request
+                </TabsTrigger>
+              </TabsList>
+              <TabsContent value="employees">
+                <EmployeeTable/>
+              </TabsContent>
+              <TabsContent value="pending">
+                <PendingEmployeeTable/>
+              </TabsContent>
+            </Tabs>
+
           </CardContent>
         </div>
       </Card>

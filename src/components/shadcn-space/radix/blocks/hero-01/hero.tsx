@@ -3,7 +3,9 @@
 import { Button } from "@/components/ui/button";
 import { motion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
-
+import herobg from "@/assets/images/herobg.jpg"
+import herodarkbg from '@/assets/images/herodarkbg.jpg'
+import Header from "./header";
 
 export type AvatarList = {
   image: string;
@@ -16,8 +18,32 @@ type HeroSectionProps = {
 function HeroSection({ avatarList }: HeroSectionProps) {
   return (
     <section>
-      <div className="w-full h-full relative">
-        <div className="relative w-full pt-0 md:pt-20 pb-6 md:pb-10 before:absolute before:w-full before:h-full before:bg-linear-to-r before:from-sky-100 before:via-white before:to-amber-100 before:rounded-full before:top-24 before:blur-3xl before:-z-10 dark:before:from-slate-800 dark:before:via-black dark:before:to-stone-700 dark:before:rounded-full dark:before:blur-3xl dark:before:-z-10">
+      <div className="w-full h-full relative"
+        style={ { "--hero-bg": `url(${herobg})`, "--hero-bg-dark": `url(${herodarkbg})`, } as React.CSSProperties }>
+      <div className={`bg-cover bg-center bg-no-repeat bg-[image:var(--hero-bg)]  dark:bg-[image:var(--hero-bg-dark)]`}>
+        <Header navigationData={[
+          {
+            title: 'home',
+            href: '/',
+            isActive:true
+          },
+          {
+            title: 'pricing',
+            href: '/pricing',
+            isActive:false
+          },
+          {
+            title: 'login',
+            href:'/login'
+          },
+          {
+            title: 'register',
+            href:'/register'
+          }
+        ]}/>
+          <div className={`relative w-full pt-0 md:pt-20 pb-6 md:pb-10`}
+        >
+
           <div className="container mx-auto relative z-10">
             <div className="flex flex-col max-w-5xl mx-auto gap-8">
               <div className="relative flex flex-col text-center items-center sm:gap-6 gap-4">
@@ -29,7 +55,7 @@ function HeroSection({ avatarList }: HeroSectionProps) {
                 >
                   Helping Food Businesses to{" "}
                   <span
-                    className={`itlaic tracking-tight`}
+                    className={`italic tracking-tight`}
                   >
                     Reach beyond locality
                   </span>
@@ -92,7 +118,7 @@ function HeroSection({ avatarList }: HeroSectionProps) {
             </div>
           </div>
         </div>
-      </div>
+      </div></div>
     </section>
   );
 }

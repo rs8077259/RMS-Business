@@ -15,7 +15,8 @@ export default function BusinessCard({name,address,logosrc,id,setOpen}:{setOpen?
                 width={32}
                 height={32}
                 className="object-cover"
-        />:<img
+          /> : <img
+              loading="lazy"
               src={`https://avatar.vercel.sh/${name}`}
               alt={'logo'}
               width={32}

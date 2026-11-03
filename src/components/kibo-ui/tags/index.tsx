@@ -194,9 +194,7 @@ export const TagsInput = ({ className, ...props }: TagsInputProps) => (
 export type TagsListProps = ComponentProps<typeof CommandList>;
 
 export const TagsList = ({ className, ...props }: TagsListProps) => (
-  <div className={`max-h-[200px] overflow-y-auto`} >
-    <CommandList className={`overscroll-contain ${className}`} {...props}/>
-   </div>
+    <CommandList className={`overscroll-contain ${className} max-h-[200px]`} {...props}/>
 );
 
 export type TagsEmptyProps = ComponentProps<typeof CommandEmpty>;
