@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { Link } from "react-router";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetClose } from "@/components/ui/sheet";
 import { NavigationMenu, NavigationMenuItem, NavigationMenuLink, NavigationMenuList } from "@/components/ui/navigation-menu";
 import { cn } from "@/lib/utils";
@@ -9,7 +10,7 @@ import { Icon } from "@iconify/react";
 import { Button } from "@/components/ui/button";
 import { motion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
-import rmsLogo from '@/assets/logo.png'
+import rmsLogo from '@/assets/logo.png';
 
 export type NavigationSection = {
   title: string;
@@ -75,10 +76,10 @@ const Header = ({ navigationData, className }: HeaderProps) => {
         )}
       >
         {/* Logo */}
-        <div >
-          <a href="#">
-            <img src={rmsLogo} className=" w-[40px] h-[40px] rounded-sm gap-6" />
-          </a>
+        <div>
+          <Link to="/">
+            <img src={rmsLogo} alt="RMS Business" className="w-[40px] h-[40px] rounded-sm gap-6" />
+          </Link>
         </div>
 
         {/* Desktop Navigation */}
@@ -88,10 +89,13 @@ const Header = ({ navigationData, className }: HeaderProps) => {
               {navigationData.map((navItem) => (
                 <NavigationMenuItem key={navItem.title}>
                   <NavigationMenuLink
-                    href={navItem.href}
-                    className={cn("px-2 lg:px-4 py-2 text-sm font-medium rounded-full text-muted-foreground hover:text-foreground hover:bg-background outline outline-transparent hover:outline-border hover:shadow-xs transition tracking-normal", navItem.isActive ? "bg-background text-foreground" : "")}
+                    asChild
+                    className={cn(
+                      "px-2 lg:px-4 py-2 text-sm font-medium rounded-full text-muted-foreground hover:text-foreground hover:bg-background outline outline-transparent hover:outline-border hover:shadow-xs transition tracking-normal",
+                      navItem.isActive ? "bg-background text-foreground" : ""
+                    )}
                   >
-                    {navItem.title}
+                    <Link to={navItem.href}>{navItem.title}</Link>
                   </NavigationMenuLink>
                 </NavigationMenuItem>
               ))}
@@ -107,10 +111,7 @@ const Header = ({ navigationData, className }: HeaderProps) => {
             <Sheet open={isOpen} onOpenChange={setIsOpen}>
               <SheetTrigger id="mobile-menu-trigger">
                 <span className="rounded-full border border-border p-2 block">
-                  <Menu
-                    width={20}
-                    height={20}
-                  />
+                  <Menu width={20} height={20} />
                   <span className="sr-only">Menu</span>
                 </span>
               </SheetTrigger>
@@ -121,9 +122,9 @@ const Header = ({ navigationData, className }: HeaderProps) => {
                 className="w-full sm:w-96 p-0 border-l-0"
               >
                 <div className="flex items-center justify-between p-6">
-                  <a href="#">
+                  <Link to="/" onClick={() => setIsOpen(false)}>
                     <h4 className="font-bold text-xl">RMS Business</h4>
-                  </a>
+                  </Link>
                   <SheetClose id="mobile-menu-close">
                     <span className="rounded-full border border-border p-2.5 block">
                       <X width={16} height={16} />
@@ -142,7 +143,7 @@ const Header = ({ navigationData, className }: HeaderProps) => {
                         {navigationData.map((item) => (
                           <NavigationMenuItem key={item.title}>
                             <NavigationMenuLink
-                              href={item.href}
+                              asChild
                               className={cn(
                                 "group/nav flex items-center text-2xl font-semibold tracking-tight transition-all p-0 hover:bg-transparent focus:bg-transparent data-active:bg-transparent data-[state=open]:bg-transparent",
                                 item.isActive
@@ -150,15 +151,17 @@ const Header = ({ navigationData, className }: HeaderProps) => {
                                   : "text-muted-foreground hover:text-foreground hover:translate-x-2",
                               )}
                             >
-                              <div
-                                className={cn(
-                                  "h-0.5 bg-primary transition-all duration-300 overflow-hidden",
-                                  item.isActive
-                                    ? "w-4 mr-2 opacity-100"
-                                    : "w-0 opacity-0 group-hover/nav:w-4 group-hover/nav:mr-2 group-hover/nav:opacity-100",
-                                )}
-                              />
-                              {item.title}
+                              <Link to={item.href} onClick={() => setIsOpen(false)}>
+                                <div
+                                  className={cn(
+                                    "h-0.5 bg-primary transition-all duration-300 overflow-hidden",
+                                    item.isActive
+                                      ? "w-4 mr-2 opacity-100"
+                                      : "w-0 opacity-0 group-hover/nav:w-4 group-hover/nav:mr-2 group-hover/nav:opacity-100",
+                                  )}
+                                />
+                                {item.title}
+                              </Link>
                             </NavigationMenuLink>
                           </NavigationMenuItem>
                         ))}
