@@ -6,5 +6,7 @@ export type Franchise = {
   email?: string | null
   phno?: string | null
   trademark?: Trademark | null
-  roles: string[]
+  permissions: string[],
+  roles: string[],
+  address:{building:string,locality:string,city:string,district:{state:string,district:string}}
 }

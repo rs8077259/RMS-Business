@@ -1,4 +1,3 @@
-
 import { DotLottieReact } from '@lottiefiles/dotlottie-react';
 
 const Bentogrid = () => {
@@ -8,12 +7,14 @@ const Bentogrid = () => {
         <div className="max-w-7xl xl:px-16 lg:px-8 px-4 mx-auto flex flex-col gap-12">
           <div className="flex flex-col gap-4 items-center justify-center max-w-3xl mx-auto">
             <h2 className="text-center md:text-5xl text-3xl mx-auto font-medium underline">
-              All we provide to you
+              Everything your restaurant needs to run smoothly
             </h2>
           </div>
+
           <div className="grid grid-cols-12 gap-5">
+            {/* Card 1: Support / Helpdesk Animation */}
             <div className="lg:col-span-4 col-span-12 overflow-hidden">
-              <div className="rounded-xl border border-border">
+              <div className="rounded-xl border border-border h-full flex flex-col">
                 <div className="bg-muted rounded-t-xl py-8 px-9 relative">
                   <DotLottieReact
                     src="https://lottie.host/aa3f281b-d4ad-46dc-9bc0-d3679fc03dfc/O3RrDnlzRW.lottie"
@@ -21,18 +22,20 @@ const Bentogrid = () => {
                     autoplay
                   />
                 </div>
-                <div className="flex flex-col gap-0.5 p-8 border-t border-border">
+                <div className="flex flex-col gap-1.5 p-8 border-t border-border flex-1">
                   <h3 className="text-xl font-medium text-foreground">
-                    24X7 Customer Support
+                    24/7 Peak-Hour Support
                   </h3>
                   <p className="text-base font-normal text-muted-foreground">
-                    We are available with you all the time with our helping customer services, so that you focus on you business not problems
+                    Round-the-clock technical assistance for your front-of-house and kitchen staff, ensuring zero downtime during busy dinner rushes.
                   </p>
                 </div>
               </div>
             </div>
+
+            {/* Card 2: Wide Dashboard / UI Blocks Animation */}
             <div className="lg:col-span-8 col-span-12 overflow-hidden">
-              <div className="rounded-xl border border-border">
+              <div className="rounded-xl border border-border h-full flex flex-col">
                 <div className="bg-muted rounded-t-xl py-7 lg:px-30 px-6 relative">
                   <DotLottieReact
                     src="https://lottie.host/2c4976e8-163a-4961-bccc-82447f2bbb01/ttzGQ5fU3o.lottie"
@@ -40,17 +43,18 @@ const Bentogrid = () => {
                     autoplay
                   />
                 </div>
-                <div className="flex flex-col gap-0.5 p-8 border-t border-border">
+                <div className="flex flex-col gap-1.5 p-8 border-t border-border flex-1">
                   <h3 className="text-xl font-medium text-foreground">
-                    Beautifully crafted ui blocks
+                    Live Delivery Tracking &amp; Dispatch
                   </h3>
                   <p className="text-base font-normal text-muted-foreground">
-                    Build powerful dashboards in no time with per-built Tailwind components and layouts. Whether you're creating admin panels, analytics dashboards, or SaaS back-ends.
+                    Assign riders, monitor real-time GPS routes from kitchen to doorstep, and keep customers updated with accurate arrival times—all without third-party aggregator commissions.
                   </p>
                 </div>
               </div>
             </div>
 
+            {/* Card 3: Layout / View Options Animation */}
             <div className="lg:col-span-4 col-span-12 overflow-hidden">
               <div className="rounded-xl border border-border h-full flex flex-col">
                 <div className="p-8 bg-muted rounded-t-xl flex-1 flex items-center justify-center">
@@ -60,18 +64,18 @@ const Bentogrid = () => {
                     autoplay
                   />
                 </div>
-                <div className="flex flex-col gap-0.5 p-8 border-t border-border">
+                <div className="flex flex-col gap-1.5 p-8 border-t border-border">
                   <h3 className="text-xl font-medium text-foreground">
-                    Multiple layout options
+                    Flexible Payments & Instant Settlements
                   </h3>
                   <p className="text-base font-normal text-muted-foreground">
-                    We have LTR and RTL options along with different layout
-                    options as well.
+                    Accept cash on delivery, UPI, cards, and digital wallets seamlessly at checkout while tracking daily register payouts and revenue settlements in one place.
                   </p>
                 </div>
               </div>
             </div>
 
+            {/* Card 4: Documents / Structured Records Animation */}
             <div className="lg:col-span-4 col-span-12 overflow-hidden">
               <div className="rounded-xl border border-border h-full flex flex-col">
                 <div className="p-8 bg-muted rounded-t-xl flex-1 flex items-center justify-center">
@@ -79,20 +83,20 @@ const Bentogrid = () => {
                     src="https://lottie.host/4e566c6b-0bc7-4466-bb30-630572e6661a/mz0ButD8pb.lottie"
                     loop
                     autoplay
-                    />
+                  />
                 </div>
-                <div className="flex flex-col gap-0.5 p-8 border-t border-border">
+                <div className="flex flex-col gap-1.5 p-8 border-t border-border">
                   <h3 className="text-xl font-medium text-foreground">
-                    Well documented
+                    Automated Billing &amp; Inventory Logs
                   </h3>
                   <p className="text-base font-normal text-muted-foreground">
-                    A well-structured and easy-to-follow documentation for your
-                    project.
+                    Keep tax-compliant receipts, vendor purchase orders, recipe costing, and end-of-day shift reports organized and ready for export.
                   </p>
                 </div>
               </div>
             </div>
 
+            {/* Card 5: Color / Theme Swatches Animation */}
             <div className="lg:col-span-4 col-span-12 overflow-hidden">
               <div className="rounded-xl border border-border h-full flex flex-col">
                 <div className="p-8 bg-muted rounded-t-xl flex-1 flex items-center justify-center relative">
@@ -102,13 +106,12 @@ const Bentogrid = () => {
                     autoplay
                   />
                 </div>
-                <div className="flex flex-col gap-0.5 p-8 border-t border-border">
+                <div className="flex flex-col gap-1.5 p-8 border-t border-border">
                   <h3 className="text-xl font-medium text-foreground">
-                    Multiple color options
+                    Manage From Anywhere, Stress-Free
                   </h3>
                   <p className="text-base font-normal text-muted-foreground">
-                    Unlimited color options to match with your brand instantly
-                    and easily.
+                    Step away from the floor with confidence—monitor live sales, staff shifts, and multi-outlet performance remotely from your phone while daily operations run on autopilot.
                   </p>
                 </div>
               </div>

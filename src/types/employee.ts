@@ -2,6 +2,7 @@ export type Employee={
   id: string,
   name: string,
   email: string,
+  avatar:string,
   phno: string,
   permissions: string[] | null
   roles:string[]|null

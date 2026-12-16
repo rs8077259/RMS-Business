@@ -4,7 +4,6 @@ import Login from "./features/auth/components/Login"
 import Register from "./features/auth/components/Register"
 import AppLayout from "./pages/Layout"
 import EmailVerify from "./pages/EmailVerify"
-import Layout from "./features/restaurant/components/Dashboard/Layout"
 import RegisterRestaurantAddress from "./features/restaurant/pages/RegisterRestaurantAddress"
 import RestaurantLicenseForm from "./features/restaurant/pages/RestaurantLicenseForm"
 import RestaurantTiming from "./features/restaurant/pages/RestaurantTime"
@@ -17,11 +16,17 @@ import OnBoard from "./pages/Onboard.page"
 import { fetchBusiness } from "./utils/fetchBusiness"
 import TestPayment from "./pages/TestPayment"
 import EmployeeRequest from "./features/employee/pages/EmployeeRequest"
-import Page from "./features/restauran/test"
-import subscribe from "./utils/subscribePushnotification"
 import DashboardIndexPage from "./pages/DashboardIndex"
 import AuthLayout from "./features/auth/pages/Layout"
 import { redirect } from "react-router"
+import Order from "./features/restaurant/components/Orders"
+import RegisterFranchise from "./features/franchise/pages/RegisterFranchise"
+import FraLayout from "./pages/FraLayout"
+import RegisterFranchiseAddress from "./features/franchise/pages/RegisterRestaurantAddress"
+import fetchFranchise from "./utils/fetchFrancise"
+import FranchiseLicenseForm from "./features/franchise/pages/RestaurantLicenseForm"
+import RestaurantLayout from "./features/restaurant/components/Dashboard/RestaurantDashboardLayout"
+import FranchiseLayout from "./features/franchise/components/FranchiseDashboardLayout"
 
 const route: RouteObject[] = [
   {
@@ -34,10 +39,6 @@ const route: RouteObject[] = [
           return{Component}
         }
       },
-      {
-        path: 'test',
-        Component:Page
-    },
       {
         path: "onboard",
         Component: OnBoard,
@@ -77,6 +78,50 @@ const route: RouteObject[] = [
             ]
           },
           {
+            path: 'franchise',
+            Component:FraLayout,
+            children: [
+              {
+                loader: () => {
+                  if (!hasPermission(["restaurant.create"])) {
+                    throw new Response("Forebidden", {
+                      status: 403,
+                      statusText:
+                        "premission to create a restaurnat is not available",
+                    })
+                  }
+                },
+                path: "register",
+                Component: RegisterFranchise,
+              },
+              {
+                path: ":id",
+                loader: async function ({ params }) {
+                  await fetchFranchise(params.id)
+                  if (!hasContextPermission(["franchise.modify"],'fra')) {
+                    throw new Response("Forbidden", {
+                      status: 403,
+                      statusText:
+                        "You don't have permission to midfy the restaurant",
+                    })
+                  }
+                },
+
+                children: [
+                  {
+                    path: "address",
+                    Component: RegisterFranchiseAddress,
+                  },
+                  {
+                    path: "license",
+                    Component: FranchiseLicenseForm,
+                  },]
+              }
+            ]
+
+          }
+          ,
+          {
             //restaurant setup
             path: "restaurant",
 
@@ -94,6 +139,7 @@ const route: RouteObject[] = [
                 },
                 path: "register",
                 Component: RegisterRestaurant,
+
               },
               {
                 path: ":id",
@@ -133,11 +179,12 @@ const route: RouteObject[] = [
           {
             //dashboard
             path: "dashboard",
-            loader: subscribe,
+
+            //loader: subscribe,//attention needed,
             children: [
               {
-                path: "restaurant",
-                Component: Layout,
+                path: "franchise",
+                Component:FranchiseLayout,
                 loader: async function () {
                   await fetchBusiness()
                 },
@@ -159,9 +206,71 @@ const route: RouteObject[] = [
                         Component: Employees,
                       },
                       {
+                        middleware: [() => {
+                          if(!hasContextPermission(['menu.view'])){
+                            throw redirect("../")
+                          }
+                        }],
                         path: "menu",
                         Component: FoodMenu,
                       },
+                      {
+                        middleware: [() => {
+                          if(!hasContextPermission(['order.process'])){
+                            throw redirect("../")
+                          }
+                        }],
+                        path: 'orders',
+                        Component:Order
+
+                      }
+                    ],
+                  },
+                ],
+              },
+              {
+                path: "restaurant",
+                Component:RestaurantLayout,
+                loader: async function () {
+                  await fetchBusiness()
+                },
+                children: [
+                  {
+                    path: ":id",
+                    children: [
+                      {
+                        index: true,
+                        Component:DashboardIndexPage,
+                    },
+                      {
+                        middleware: [() => {
+                          if (!hasContextPermission(['user.view'])) {
+                            console.log('hello');
+                            throw redirect("../")
+                          }
+                        }],
+                        path: "users",
+                        Component: Employees,
+                      },
+                      {
+                        middleware: [() => {
+                          if(!hasContextPermission(['menu.view'])){
+                            throw redirect("../")
+                          }
+                        }],
+                        path: "menu",
+                        Component: FoodMenu,
+                      },
+                      {
+                        middleware: [() => {
+                          if(!hasContextPermission(['order.process'])){
+                            throw redirect("../")
+                          }
+                        }],
+                        path: 'orders',
+                        Component:Order
+
+                      }
                     ],
                   },
                 ],

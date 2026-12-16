@@ -10,6 +10,7 @@ export type user = {
   name: string,
   email: string,
   phno: string,
+  avatar:string,
   phno_verified_at: string | null,
   email_verified_at: string | null,
   two_factor_auth: number | boolean,

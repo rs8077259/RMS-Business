@@ -170,6 +170,8 @@ export type TagsContentProps = ComponentProps<typeof PopoverContent>;
 export const TagsContent = ({
   className,
   children,
+  onWheel,
+  onTouchMove,
   ...props
 }: TagsContentProps) => {
   const { width } = useTagsContext();
@@ -177,6 +179,14 @@ export const TagsContent = ({
   return (
     <PopoverContent
       className={cn("p-0", className)}
+      onTouchMove={(e) => {
+        e.stopPropagation();
+        onTouchMove?.(e);
+      }}
+      onWheel={(e) => {
+        e.stopPropagation();
+        onWheel?.(e);
+      }}
       style={{ width }}
       {...props}
     >
@@ -194,15 +204,18 @@ export const TagsInput = ({ className, ...props }: TagsInputProps) => (
 export type TagsListProps = ComponentProps<typeof CommandList>;
 
 export const TagsList = ({ className, ...props }: TagsListProps) => (
-    <CommandList className={`overscroll-contain ${className} max-h-[200px]`} {...props}/>
+  <CommandList
+    className={cn(
+      "max-h-[200px] overflow-y-auto overflow-x-hidden overscroll-contain",
+      className
+    )}
+    {...props}
+  />
 );
 
 export type TagsEmptyProps = ComponentProps<typeof CommandEmpty>;
 
-export const TagsEmpty = ({
-  children,
-  ...props
-}: TagsEmptyProps) => (
+export const TagsEmpty = ({ children, ...props }: TagsEmptyProps) => (
   <CommandEmpty {...props}>{children ?? "No tags found."}</CommandEmpty>
 );
 

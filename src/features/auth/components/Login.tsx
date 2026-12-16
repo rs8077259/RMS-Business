@@ -1,107 +1,194 @@
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { NavLink, useNavigate } from "react-router";
+import type { AxiosError } from "axios";
+import { AlertCircleIcon, EyeIcon, EyeOffIcon } from "lucide-react";
+import { toast } from "sonner";
+
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { useForm } from "react-hook-form";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { AlertCircleIcon } from "lucide-react";
-import { useState } from "react";
-import { toast } from "sonner";
-import type { loginFormData } from "../api/login";
-import login from "../api/login";
-import setTimeToLocalStorage from "../api/localstoragestore";
-import type { AxiosError } from "axios";
-import type { loginResponse } from "../types/LoginResponse";
-import { NavLink } from "react-router";
 import Loader from "@/components/loader-ui/Loader";
 import fetchUserFromServer from "@/utils/fetchUser";
 
-
+import setTimeToLocalStorage from "../api/localstoragestore";
+import login, { type loginFormData } from "../api/login";
+import type { loginResponse } from "../types/LoginResponse";
 
 export default function Login() {
-  const [loginError, setLoginError] = useState({ header: "", message: "" })
-  const [submitting,setSubmitting] = useState(false)
+  const navigate = useNavigate();
+  const [loginError, setLoginError] = useState({ header: "", message: "" });
+  const [submitting, setSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
-  //submit function defination
-  async function submit(data: loginFormData | object) {
-    setSubmitting(true)
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<loginFormData>({
+    defaultValues: {
+      email: "",
+      password: "",
+    },
+  });
+
+  async function onSubmit(data: loginFormData) {
+    setSubmitting(true);
+    setLoginError({ header: "", message: "" });
+
     try {
-      const response = await login(data as loginFormData)
-      const JSONData:loginResponse = response.data
-      setTimeToLocalStorage(JSONData['token'])
-      fetchUserFromServer()
-      setSubmitting(false)
-      setLoginError({header:'',message:''})
-      toast("Login Successfull", {description:"wecome again..."});
-    }
-    catch (error) {
-      setSubmitting(false)
-      const err = error as AxiosError
-      setLoginError({ header: "login failed", message: (err.response!.data as {message:string})['message']})
+      console.log(data)
+      const response = await login(data);
+      const jsonData: loginResponse = response.data;
+
+      setTimeToLocalStorage(jsonData.token);
+      await fetchUserFromServer();
+
+      toast.success("Login Successful", {
+        description: "Welcome back to RMS Business.",
+      });
+
+      navigate("/dashboard/restaurant", { replace: true });
+    } catch (error) {
+      const err = error as AxiosError<{ message?: string }>;
+      const errorMessage =
+        err.response?.data?.message ||
+        err.message ||
+        "Unable to connect to the server. Please try again.";
+
+      setLoginError({
+        header: "Sign-in failed",
+        message: errorMessage,
+      });
+    } finally {
+      setSubmitting(false);
     }
   }
-  const { register, handleSubmit, formState: { errors } } = useForm({
-    defaultValues: {
-      'email': '',
-      'password': '',
-    }
-  });
+
   return (
-    <Card className="sm:w-full sm:mx-2 md:w-120 md:m-auto bg-background border-background ring-0">
-      <CardHeader className="text-center">
+    <div className="flex min-h-screen items-center justify-center px-4 py-12">
+      <Card className="w-full max-w-md shadow-sm">
+        <CardHeader className="space-y-1.5 text-center">
+          <CardTitle className="text-2xl font-bold tracking-tight sm:text-3xl">
+            Sign in to RMS Business
+          </CardTitle>
+          <CardDescription>
+            Enter your credentials to access your account
+          </CardDescription>
 
-        <CardTitle className="font-bold text-3xl ">Sing in to RMS Business</CardTitle>
-        {loginError.header && (<Alert variant="destructive" className="max-x-md">
-          <AlertCircleIcon />
-          <AlertTitle>{loginError.header}</AlertTitle>
-          <AlertDescription>{loginError.message}</AlertDescription>
-        </Alert>)}
+          {loginError.header && (
+            <Alert variant="destructive" className="mt-4 text-left">
+              <AlertCircleIcon className="h-4 w-4" />
+              <AlertTitle>{loginError.header}</AlertTitle>
+              <AlertDescription>{loginError.message}</AlertDescription>
+            </Alert>
+          )}
+        </CardHeader>
 
-      </CardHeader>
-      <CardContent>
-        <form onSubmit={handleSubmit(submit)} id="registration-form">
-
-
-          <Field>
-                <FieldLabel htmlFor="input-field-email">Email</FieldLabel>
-            <Input
-            className=""
-              id="input-field-email"
-              placeholder="xyz@rms.com"
-              type="email" {
-              ...register('email', { required: "email can't be empty" })}
-                />
-                <FieldDescription>
-                  {errors.email?.message}
+        <CardContent>
+          <form
+            onSubmit={handleSubmit(onSubmit)}
+            id="login-form"
+            className="space-y-4"
+            noValidate
+          >
+            <Field>
+              <FieldLabel htmlFor="input-field-email">Email</FieldLabel>
+              <Input
+                id="input-field-email"
+                placeholder="name@rms.com"
+                type="email"
+                autoComplete="email"
+                disabled={submitting}
+                aria-invalid={!!errors.email}
+                {...register("email", {
+                  required: "Email is required",
+                  pattern: {
+                    value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                    message: "Please enter a valid email address",
+                  },
+                })}
+              />
+              {errors.email && (
+                <FieldDescription className="text-destructive">
+                  {errors.email.message}
                 </FieldDescription>
-          </Field>
-          <Field>
-                <FieldLabel htmlFor="input-field-password">Password</FieldLabel>
+              )}
+            </Field>
+
+            <Field>
+              <FieldLabel htmlFor="input-field-password">Password</FieldLabel>
+              <div className="relative">
                 <Input
-              id="input-field-password"
-              placeholder="password"
-              type="password"
-              {...register('password', {
-                required: "password can't be empty",minLength:{value:8,message:"password can't be less then 8 charater"}
-              })}
+                  id="input-field-password"
+                  placeholder="••••••••"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
+                  disabled={submitting}
+                  aria-invalid={!!errors.password}
+                  className="pr-10"
+                  {...register("password", {
+                    required: "Password is required",
+                    minLength: {
+                      value: 8,
+                      message: "Password must be at least 8 characters",
+                    },
+                  })}
                 />
-                <FieldDescription>
-                  {errors.password?.message}
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  disabled={submitting}
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="text-muted-foreground hover:text-foreground absolute top-1/2 right-1 h-7 w-7 -translate-y-1/2"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                >
+                  {showPassword ? (
+                    <EyeOffIcon className="h-4 w-4" />
+                  ) : (
+                    <EyeIcon className="h-4 w-4" />
+                  )}
+                </Button>
+              </div>
+              {errors.password && (
+                <FieldDescription className="text-destructive">
+                  {errors.password.message}
                 </FieldDescription>
-          </Field>
+              )}
+            </Field>
+          </form>
+        </CardContent>
 
-        </form>
-      </CardContent>
-      <CardFooter className="flex-col gap-2">
-        <Loader show={submitting} >
-        <Button type="submit" className="w-full" form="registration-form">
-          login
-          </Button>
+        <CardFooter className="flex-col gap-4">
+          <Loader show={submitting}>
+            <Button
+              type="submit"
+              className="w-full"
+              form="login-form"
+              disabled={submitting}
+            >
+              Sign in
+            </Button>
+          </Loader>
 
-        </Loader>
-         <span>don't have an account? <Button variant="link" asChild className="p-0 m-0"><NavLink to={'/register'}>register</NavLink></Button></span>
-
-      </CardFooter>
-    </Card>
-  )
+          <p className="text-muted-foreground text-center text-sm">
+            Don&apos;t have an account?{" "}
+            <Button variant="link" asChild className="h-auto p-0 font-medium">
+              <NavLink to="/register">Register</NavLink>
+            </Button>
+          </p>
+        </CardFooter>
+      </Card>
+    </div>
+  );
 }

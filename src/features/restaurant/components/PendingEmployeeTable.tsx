@@ -3,7 +3,7 @@ import { Popover, PopoverContent, PopoverHeader, PopoverTitle, PopoverTrigger } 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import laravelAuthApi from "@/lib/authApi";
 import type { PendingEmployee } from "@/types/employee";
-import { EllipsisVertical, Mail, ShieldCheck } from "lucide-react";
+import { EllipsisVertical, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
 import { permissionsToGen } from "../utils/permissions";
